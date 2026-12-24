@@ -8,11 +8,17 @@ Needs Home Assistant 2026.12 or later.
 
 ## Install
 
-**From the Marketplace:** add this repository as a custom repository, download TfL Journey, then restart Home Assistant. The repository has to be public for this.
+**From the Marketplace:** use this button, or add this repository as a custom repository. Download TfL Journey, then restart Home Assistant.
+
+[![Open this repository in your Home Assistant's Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Jordiejam&repository=ha-tfl-journey&category=integration)
 
 **By hand:** copy `custom_components/tfl_journey` to `/config/custom_components/tfl_journey`, then restart Home Assistant.
 
 ## Set up
+
+Once it's installed and Home Assistant has restarted, use this button or follow step 1:
+
+[![Add TfL Journey to your Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=tfl_journey)
 
 1. Go to **Settings > Devices & services > Add integration** and choose **TfL Journey**. An API key is optional. TfL allows more requests with one, and it's free from [TfL's API portal](https://api-portal.tfl.gov.uk).
 2. Choose **Add journey**. Pick a zone or type a station, postcode or place, and set when you need to arrive.
