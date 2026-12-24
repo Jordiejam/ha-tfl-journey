@@ -12,7 +12,7 @@ from homeassistant.const import EntityCategory, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import CONF_EXTRA_MINOR, CONF_EXTRA_SEVERE, CONF_SPARE, MAX_EXTRA_MINUTES
+from .const import EXTRA_TIME_KEYS, MAX_EXTRA_MINUTES
 from .coordinator import TflConfigEntry
 from .entity import JourneyControl
 
@@ -30,7 +30,7 @@ NUMBERS = [
         native_step=1,
         mode=NumberMode.BOX,
     )
-    for key in (CONF_SPARE, CONF_EXTRA_MINOR, CONF_EXTRA_SEVERE)
+    for key in EXTRA_TIME_KEYS
 ]
 
 

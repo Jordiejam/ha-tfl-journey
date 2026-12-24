@@ -4,16 +4,15 @@ from datetime import UTC, datetime, time, timedelta
 
 import pytest
 
-from custom_components.tfl_journey import api
+from custom_components.tfl_journey.parsing import parse_journeys
 from custom_components.tfl_journey.planner import (
     LONDON,
     Level,
     LineStatus,
     Plan,
     TimeSettings,
-    make_plan,
+    Timetable,
     next_target,
-    usable_options,
 )
 
 from .fake_tfl import journey
@@ -47,10 +46,13 @@ def plan(
     statuses = (
         None
         if levels is None
-        else {line: STATUS[level] for line, level in levels.items()}
+        else {line: [STATUS[level]] for line, level in levels.items()}
     )
-    options = usable_options(api.parse_journeys(payload, TARGET), TARGET)
-    return make_plan(options, TARGET, chosen or settings(), statuses, watching=watching)
+    timetable = Timetable.from_options(
+        parse_journeys(payload, TARGET), TARGET, chosen or settings()
+    )
+    now = TARGET - (timedelta(hours=2) if watching else timedelta(hours=12))
+    return timetable.plan(statuses, now)
 
 
 def leave(result: Plan) -> str:
@@ -184,7 +186,7 @@ def test_trip_across_clocks_going_forward() -> None:
     trip = journey("2027-03-28T00:30:00", "2027-03-28T02:30:00", "district")
     trip["duration"] = 60
     target = datetime(2027, 3, 28, 1, 45, tzinfo=UTC)
-    (option,) = api.parse_journeys({"journeys": [trip]}, target)
+    (option,) = parse_journeys({"journeys": [trip]}, target)
     assert option.depart == datetime(2027, 3, 28, 0, 30, tzinfo=UTC)
     assert option.arrive == datetime(2027, 3, 28, 1, 30, tzinfo=UTC)
 
@@ -213,6 +215,6 @@ def test_trip_across_clocks_going_back(
     trip = journey(f"2027-10-31T{start}:00", f"2027-10-31T{end}:00", "district")
     trip["duration"] = minutes
     target = datetime(2027, 10, 31, 2, 15, tzinfo=UTC)
-    (option,) = api.parse_journeys({"journeys": [trip]}, target)
+    (option,) = parse_journeys({"journeys": [trip]}, target)
     assert option.depart == datetime(2027, 10, *depart, tzinfo=UTC)
     assert option.arrive == datetime(2027, 10, *arrive, tzinfo=UTC)

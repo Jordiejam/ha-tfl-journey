@@ -74,7 +74,7 @@ def _route_attributes(plan: Plan, settings: TimeSettings) -> dict[str, Any]:
 
 def _status_attributes(plan: Plan, settings: TimeSettings) -> dict[str, Any]:
     lines = plan.best.option.lines if plan.best else {}
-    known = {line: plan.statuses[line] for line in lines if line in plan.statuses}
+    known = plan.best.line_statuses if plan.best else {}
     reasons = [
         status.reason
         for status in known.values()

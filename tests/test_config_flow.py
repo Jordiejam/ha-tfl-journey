@@ -218,6 +218,29 @@ async def test_destination_starts_empty(
     assert result["errors"] == {"destination": "destination_missing"}
 
 
+async def test_zones_with_the_same_name(
+    hass: HomeAssistant,
+    tfl: FakeTfl,
+    set_up: SetUp,
+    subentries: ConfigSubentryFlowManager,
+) -> None:
+    """Zones that share a name can be told apart."""
+    for number, latitude in ((1, 51.5), (2, 51.6)):
+        hass.states.async_set(
+            f"zone.gym_{number}",
+            "0",
+            {"latitude": latitude, "longitude": 0.1, "friendly_name": "Gym"},
+        )
+    entry = await set_up()
+    flow = await start(subentries, entry)
+    form = details(destination="Gym (zone.gym_1)")
+    result = await subentries.async_configure(flow, form)
+    assert result["step_id"] == "confirm"
+    assert "51.5,0.1" in tfl.journey_calls[-1].path
+    await subentries.async_configure(flow, {"next_step_id": "save"})
+    assert list(entry.subentries.values())[-1].data["destination"] == "zone.gym_1"
+
+
 async def test_same_start_and_end(
     set_up: SetUp, subentries: ConfigSubentryFlowManager
 ) -> None:

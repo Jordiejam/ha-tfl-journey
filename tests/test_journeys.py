@@ -230,6 +230,23 @@ async def test_closure_ending_before_you_leave(
     assert value(hass, STATUS) == status
 
 
+async def test_earlier_trip_on_a_line_that_is_still_closed(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, tfl: FakeTfl, set_up: SetUp
+) -> None:
+    """Each trip is judged by its own leave time, not the latest one."""
+    freezer.move_to(f"{WEDNESDAY} 07:30")
+    tfl.trips = [("08:40", "08:58", "jubilee"), ("08:30", "08:55", "district")]
+    tfl.severities = {"jubilee": SEVERE_DELAYS, "district": CLOSED}
+    tfl.line_periods = {
+        "district": [(f"{WEDNESDAY}T01:00:00Z", f"{WEDNESDAY}T08:35:00Z")]
+    }
+    await set_up()
+    assert value(hass, "sensor.work_route") == "Aville > Jubilee > Beeton"
+    assert london(hass, LEAVE) == "06 08:25"
+    alternative = hass.states.get("sensor.work_route").attributes["alternatives"][0]
+    assert alternative["status"] == "severe_disruption"
+
+
 async def test_missed_time_stays_until_target(
     hass: HomeAssistant,
     freezer: FrozenDateTimeFactory,

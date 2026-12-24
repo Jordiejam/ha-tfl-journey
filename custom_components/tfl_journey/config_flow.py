@@ -1,5 +1,6 @@
 """Set up TfL Journey: shared settings, then one subentry per journey."""
 
+from collections import Counter
 from collections.abc import Mapping
 from datetime import timedelta
 from typing import Any, override
@@ -37,7 +38,6 @@ import probatio
 from .api import (
     KeyRefusedError,
     NoJourneyError,
-    Place,
     PlaceUnclearError,
     RateLimitedError,
     TflClient,
@@ -46,13 +46,10 @@ from .api import (
 from .const import (
     CONF_ARRIVE_BY,
     CONF_DESTINATION,
-    CONF_EXTRA_MINOR,
-    CONF_EXTRA_SEVERE,
     CONF_MAX_WALKING,
     CONF_MODES,
     CONF_NORMAL_REFRESH,
     CONF_PREFERENCE,
-    CONF_SPARE,
     CONF_START,
     CONF_VIA,
     CONF_WALKING_SPEED,
@@ -62,6 +59,7 @@ from .const import (
     DEFAULT_START,
     DEFAULT_WATCH_REFRESH,
     DOMAIN,
+    EXTRA_TIME_KEYS,
     JOURNEY_DEFAULTS,
     MAX_EXTRA_MINUTES,
     MIN_WATCH_REFRESH,
@@ -70,9 +68,11 @@ from .const import (
     PREFERENCES,
     SUBENTRY_JOURNEY,
     WALKING_SPEEDS,
+    name_key,
 )
-from .coordinator import fetch_usable_options, time_settings
-from .planner import LONDON, Plan, make_plan, next_target
+from .coordinator import fetch_timetable
+from .parsing import Place
+from .planner import LONDON, Plan
 
 ADVANCED = "advanced"
 
@@ -235,7 +235,7 @@ class JourneySubentryFlow(ConfigSubentryFlow):
         """Start adding a journey, from home unless told otherwise."""
         if home := self.hass.states.get(DEFAULT_START):
             self._data[CONF_START] = DEFAULT_START
-            self._data[f"{CONF_START}_name"] = home.name
+            self._data[name_key(CONF_START)] = home.name
         return await self.async_step_details()
 
     async def async_step_reconfigure(
@@ -289,7 +289,7 @@ class JourneySubentryFlow(ConfigSubentryFlow):
         for key, value in user_input.items():
             names = {place.value: place.name for place in self._choices[key]}
             self._data[key] = value
-            self._data[f"{key}_name"] = names[value]
+            self._data[name_key(key)] = names[value]
         return await self._async_find_route()
 
     async def async_step_confirm(
@@ -334,18 +334,13 @@ class JourneySubentryFlow(ConfigSubentryFlow):
     async def _async_plan(self) -> Plan:
         """Return a plan for the next day that has a usable trip."""
         client = self._get_entry().runtime_data.client
-        settings = time_settings(self._data)
         now = dt_util.utcnow()
         for days in range(DAYS_TO_TRY):
-            target = next_target(settings.arrive_by, now + timedelta(days=days))
-            try:
-                options = await fetch_usable_options(
-                    self.hass, client, self._data, target
-                )
-            except NoJourneyError:
-                continue
-            if options:
-                return make_plan(options, target, settings, None, watching=False)
+            timetable = await fetch_timetable(
+                self.hass, client, self._data, now + timedelta(days=days)
+            )
+            if timetable.options:
+                return timetable.plan(None, now)
         raise NoJourneyError("No usable trip in the next few days")
 
     def _describe_plan(self) -> dict[str, str]:
@@ -375,14 +370,14 @@ class JourneySubentryFlow(ConfigSubentryFlow):
         for key in PLACE_KEYS:
             if name := details.get(key, "").strip():
                 data[key] = self._known_places(key).get(name, name)
-                data[f"{key}_name"] = name
+                data[name_key(key)] = name
         self._data = data
 
     def _show_details(self, errors: dict[str, str] | None = None) -> SubentryFlowResult:
         """Show the settings form, filled in with what we have so far."""
         shown = {
             **self._data,
-            **{key: self._data.get(f"{key}_name") for key in PLACE_KEYS},
+            **{key: self._data.get(name_key(key)) for key in PLACE_KEYS},
         }
         values = {CONF_NAME: self._name, **shown, ADVANCED: shown}
         return self.async_show_form(
@@ -397,13 +392,10 @@ class JourneySubentryFlow(ConfigSubentryFlow):
         """Return the settings form."""
         advanced = probatio.Schema(
             {
-                probatio.Required(CONF_SPARE): _minutes_selector(0, MAX_EXTRA_MINUTES),
-                probatio.Required(CONF_EXTRA_MINOR): _minutes_selector(
-                    0, MAX_EXTRA_MINUTES
-                ),
-                probatio.Required(CONF_EXTRA_SEVERE): _minutes_selector(
-                    0, MAX_EXTRA_MINUTES
-                ),
+                **{
+                    probatio.Required(key): _minutes_selector(0, MAX_EXTRA_MINUTES)
+                    for key in EXTRA_TIME_KEYS
+                },
                 probatio.Required(CONF_WATCH_WINDOW): _minutes_selector(0, 720),
                 probatio.Optional(CONF_MODES, default=[]): _choice_selector(
                     MODES, CONF_MODES, multiple=True
@@ -435,14 +427,18 @@ class JourneySubentryFlow(ConfigSubentryFlow):
         """Return the places we can offer, as name to what we save.
 
         The form uses names throughout, because a list that accepts typed text shows
-        its values rather than its labels.
+        its values rather than its labels. Zones that share a name show their ID too.
         """
+        zones = self.hass.states.async_all(ZONE_DOMAIN)
+        uses = Counter(zone.name for zone in zones)
         places = {
-            state.name: state.entity_id
-            for state in self.hass.states.async_all(ZONE_DOMAIN)
+            zone.name
+            if uses[zone.name] == 1
+            else f"{zone.name} ({zone.entity_id})": zone.entity_id
+            for zone in zones
         }
         if key in self._data:
-            places[self._data[f"{key}_name"]] = self._data[key]
+            places[self._data[name_key(key)]] = self._data[key]
         return places
 
     def _place_selector(self, key: str) -> SelectSelector:

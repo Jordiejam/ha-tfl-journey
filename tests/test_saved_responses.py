@@ -1,21 +1,24 @@
 """Test against real TfL replies, saved on 24 December 2026 and trimmed."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, time, timedelta
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from pytest_homeassistant.common import load_json_value_fixture
 from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
-from custom_components.tfl_journey.api import (
-    TflClient,
-    parse_journeys,
-    parse_place_choices,
-)
-from custom_components.tfl_journey.planner import Level, usable_options
+from custom_components.tfl_journey.api import TflClient
+from custom_components.tfl_journey.parsing import parse_journeys, parse_place_choices
+from custom_components.tfl_journey.planner import Level, Option, TimeSettings, Timetable
 
 WEEKDAY = datetime(2027, 1, 6, 9, 30, tzinfo=UTC)
 CHRISTMAS = datetime(2026, 12, 25, 9, 30, tzinfo=UTC)
+
+
+def usable_options(options: list[Option], target: datetime) -> list[Option]:
+    """Return the trips a timetable keeps."""
+    settings = TimeSettings(time(9, 30), *[timedelta(0)] * 4)
+    return list(Timetable.from_options(options, target, settings).options)
 
 
 async def test_weekday() -> None:
@@ -55,18 +58,18 @@ async def test_overnight_closure(
         json=load_json_value_fixture("overnight.json"),
     )
     client = TflClient(async_get_clientsession(hass), None)
-    lines = ["jubilee", "district", "notaline"]
+    statuses = await client.live_statuses(["jubilee", "district", "notaline"])
+    assert set(statuses) == {"jubilee", "district"}
+    (closure,) = [
+        status for status in statuses["jubilee"] if status.level is Level.SEVERE
+    ]
+    assert closure.description == "Service Closed"
+    assert closure.is_closure
+
     target = datetime(2026, 12, 24, 9, tzinfo=UTC)
 
-    during = datetime(2026, 12, 24, 4, tzinfo=UTC)
-    statuses = await client.live_statuses(lines, during, during, target)
-    assert set(statuses) == {"jubilee", "district"}
-    assert statuses["jubilee"].level is Level.SEVERE
-    assert statuses["jubilee"].description == "Service Closed"
-
-    after = datetime(2026, 12, 24, 8, tzinfo=UTC)
-    statuses = await client.live_statuses(lines, during, after, target)
-    assert statuses["jubilee"].level is Level.NONE
+    assert closure.applies(datetime(2026, 12, 24, 4, tzinfo=UTC), target)
+    assert not closure.applies(datetime(2026, 12, 24, 8, tzinfo=UTC), target)
 
 
 async def test_planned_closure(
@@ -81,5 +84,8 @@ async def test_planned_closure(
     client = TflClient(async_get_clientsession(hass), None)
     start = datetime(2026, 12, 25, 8, tzinfo=UTC)
     statuses = await client.planned_statuses(["central", "jubilee"], start, CHRISTMAS)
-    assert statuses["jubilee"].level is Level.SEVERE
-    assert statuses["jubilee"].description == "Planned Closure"
+    assert [
+        status.description
+        for status in statuses["jubilee"]
+        if status.level is Level.SEVERE and status.applies(start, CHRISTMAS)
+    ] == ["Planned Closure"]

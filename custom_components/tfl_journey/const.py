@@ -22,7 +22,7 @@ DEFAULT_WATCH_REFRESH = 5
 MIN_WATCH_REFRESH = 2
 
 # Journey settings, stored on each subentry. A place is stored as what we send to TfL
-# (or a zone's entity ID), with a readable name beside it under "<key>_name".
+# (or a zone's entity ID), with a readable name beside it, under name_key().
 CONF_START = "start"
 CONF_DESTINATION = "destination"
 CONF_VIA = "via"
@@ -36,9 +36,16 @@ CONF_PREFERENCE = "preference"
 CONF_WALKING_SPEED = "walking_speed"
 CONF_MAX_WALKING = "max_walking_minutes"
 
+EXTRA_TIME_KEYS = (CONF_SPARE, CONF_EXTRA_MINOR, CONF_EXTRA_SEVERE)
 MAX_EXTRA_MINUTES = 180
 
 PLACE_KEYS = (CONF_START, CONF_DESTINATION, CONF_VIA)
+
+
+def name_key(place_key: str) -> str:
+    """Return where a place's readable name is stored."""
+    return f"{place_key}_name"
+
 
 DEFAULT_START = "zone.home"
 JOURNEY_DEFAULTS = {

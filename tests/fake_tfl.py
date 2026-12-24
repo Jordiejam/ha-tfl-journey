@@ -80,6 +80,7 @@ class FakeTfl:
         self.severities: dict[str, int] = {}
         self.planned: dict[str, int] = {}
         self.periods: list[tuple[str, str]] = []
+        self.line_periods: dict[str, list[tuple[str, str]]] = {}
         self.bad_keys: set[str] = set()
         self.journey_status = 200
         self.line_status = 200
@@ -136,7 +137,9 @@ class FakeTfl:
                     {
                         "validityPeriods": [
                             {"fromDate": begin, "toDate": end, "isNow": False}
-                            for begin, end in self.periods
+                            for begin, end in self.line_periods.get(
+                                line_id, self.periods
+                            )
                         ],
                         "statusSeverity": severities.get(line_id, GOOD),
                         "statusSeverityDescription": "Described by TfL",
