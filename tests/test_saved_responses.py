@@ -8,7 +8,11 @@ from pytest_homeassistant.common import load_json_value_fixture
 from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.tfl_journey.api import TflClient
-from custom_components.tfl_journey.parsing import parse_journeys, parse_place_choices
+from custom_components.tfl_journey.parsing import (
+    parse_journeys,
+    parse_place_choices,
+    parse_statuses,
+)
 from custom_components.tfl_journey.planner import Level, Option, TimeSettings, Timetable
 
 WEEKDAY = datetime(2027, 1, 6, 9, 30, tzinfo=UTC)
@@ -54,7 +58,7 @@ async def test_overnight_closure(
 ) -> None:
     """Closed lines are severe only if you leave before they reopen."""
     aioclient_mock.get(
-        "https://api.tfl.gov.uk/Line/district,jubilee,notaline/Status",
+        "https://api.tfl.gov.uk/Line/district,jubilee,notaline/Status?detail=true",
         json=load_json_value_fixture("overnight.json"),
     )
     client = TflClient(async_get_clientsession(hass), None)
@@ -78,7 +82,7 @@ async def test_planned_closure(
     """The dated lookup shows Christmas Day's closure."""
     aioclient_mock.get(
         "https://api.tfl.gov.uk/Line/central,jubilee/Status"
-        "/2026-12-25T08:00:00/to/2026-12-25T09:30:00",
+        "/2026-12-25T08:00:00/to/2026-12-25T09:30:00?detail=true",
         json=load_json_value_fixture("planned.json"),
     )
     client = TflClient(async_get_clientsession(hass), None)
@@ -89,3 +93,16 @@ async def test_planned_closure(
         for status in statuses["jubilee"]
         if status.level is Level.SEVERE and status.applies(start, CHRISTMAS)
     ] == ["Planned Closure"]
+
+
+async def test_part_closure() -> None:
+    """A closed branch matters only to trips along it, not past the end of it."""
+    saved = load_json_value_fixture("part_closure.json")
+    (closure,) = parse_statuses(saved["statuses"])["district"]
+    assert closure.level is Level.SEVERE
+    (through,) = parse_journeys(saved["through"], WEEKDAY)
+    (olympia,) = parse_journeys(saved["olympia"], WEEKDAY)
+    # Both use Earl's Court, where the closure starts.
+    assert closure.closed_stops & through.stops_on("district") == {"940GZZLUECT"}
+    assert closure.misses(through.stops_on("district"))
+    assert not closure.misses(olympia.stops_on("district"))

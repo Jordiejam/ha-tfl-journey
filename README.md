@@ -38,6 +38,7 @@ Each journey is a device with these entities:
 | Arrival | When you'd get there |
 | Route | For example, "Stratford > Jubilee > Waterloo" |
 | Status | The worst status on your route |
+| Disruption reason | TfL's explanation, or "None". Long ones are cut short, with the full text in Status's `reason` attribute |
 | Disrupted | On if there's disruption or no service |
 | Arrive by | When you need to be there. You can change it |
 | Spare time | Minutes to always allow. You can change it |
@@ -51,6 +52,8 @@ Automations can change the editable ones. The new value is saved and is the same
 - **Leave by:** `planned_leave_by` is when you'd leave if nothing was disrupted. `disruption_minutes` is how much earlier disruption makes you leave. That can be less than the extra time you set, if another route avoids the problem.
 - **Route:** `legs` and `alternatives`.
 - **Status:** `reason` and `lines`.
+
+To see these, open the entity, then choose **Details** from its menu.
 
 ### Status values
 
@@ -72,6 +75,8 @@ Automations can change the editable ones. The new value is saved and is the same
 Live status only counts from two hours before the planned leave time, which you can change. Before that it isn't useful, because every Tube line shows as closed overnight. Until then, Status shows any closures TfL has planned for the time of your trip, but adds no extra time for them.
 
 Closures that TfL says will end before you leave are ignored. If a line reopens late, Leave by changes once TfL updates the end time.
+
+A part closure is ignored if your trip doesn't use that part of the line, going by the stations TfL lists. If TfL doesn't list them, it counts. Delays and suspensions always count, wherever they are on the line.
 
 TfL says how serious a problem is, not how many minutes late trains are. That's why the extra time is yours to set.
 

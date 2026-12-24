@@ -10,7 +10,16 @@ from functools import cache
 import logging
 from typing import Any
 
-from .planner import CLOSURES, LEVEL_BY_SEVERITY, LONDON, Leg, Level, LineStatus, Option
+from .planner import (
+    CLOSURES,
+    LEVEL_BY_SEVERITY,
+    LONDON,
+    PART_CLOSURES,
+    Leg,
+    Level,
+    LineStatus,
+    Option,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -86,7 +95,20 @@ def _parse_status(status: dict[str, Any]) -> LineStatus:
             for period in status.get("validityPeriods") or []
         ),
         is_closure=severity in CLOSURES,
+        closed_stops=_closed_stops(status)
+        if severity in PART_CLOSURES
+        else frozenset(),
     )
+
+
+def _closed_stops(status: dict[str, Any]) -> frozenset[str]:
+    """Return the IDs of the stops along a closure. TfL can list them in two places."""
+    disruption = status.get("disruption") or {}
+    stops = list(disruption.get("affectedStops") or [])
+    for route in disruption.get("affectedRoutes") or []:
+        entries = route.get("routeSectionNaptanEntrySequence") or []
+        stops += [entry["stopPoint"] for entry in entries]
+    return frozenset(stop["naptanId"] for stop in stops)
 
 
 @cache  # so that an unknown severity is only logged once
@@ -129,7 +151,18 @@ def _parse_leg(leg: dict[str, Any], earliest: datetime) -> Leg:
         destination=_short_name(leg["arrivalPoint"]),
         lines=lines,
         summary=(leg.get("instruction") or {}).get("summary") or "",
+        stops=_leg_stops(leg),
     )
+
+
+def _leg_stops(leg: dict[str, Any]) -> frozenset[str]:
+    """Return the IDs of a leg's stops, or none if any are missing."""
+    passed = [
+        stop.get("id") for stop in (leg.get("path") or {}).get("stopPoints") or []
+    ]
+    # The path starts after the first stop.
+    stops = [leg["departurePoint"].get("naptanId"), *passed]
+    return frozenset(stops) if passed and all(stops) else frozenset()
 
 
 def _short_name(point: dict[str, Any]) -> str:

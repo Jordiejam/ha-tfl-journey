@@ -160,6 +160,13 @@
           "reason": { "name": "Reason" },
           "lines": { "name": "Lines" }
         }
+      },
+      "disruption_reason": {
+        "name": "Disruption reason",
+        "state": {
+          "none": "None",
+          "no_service": "No trip arrives in time"
+        }
       }
     },
     "time": {

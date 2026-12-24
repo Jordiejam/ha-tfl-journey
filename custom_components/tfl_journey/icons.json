@@ -12,7 +12,8 @@
       "journey_time": { "default": "mdi:timer-outline" },
       "arrival": { "default": "mdi:flag-checkered" },
       "route": { "default": "mdi:routes" },
-      "status": { "default": "mdi:train" }
+      "status": { "default": "mdi:train" },
+      "disruption_reason": { "default": "mdi:message-alert-outline" }
     },
     "time": { "arrive_by": { "default": "mdi:clock-end" } }
   }

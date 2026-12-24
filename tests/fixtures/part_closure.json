@@ -1,0 +1,190 @@
+{
+  "statuses": [
+    {
+      "id": "district",
+      "lineStatuses": [
+        {
+          "statusSeverity": 5,
+          "statusSeverityDescription": "Part Closure",
+          "reason": "DISTRICT LINE: Christmas Eve, 24 December, no service between Earls Court and Kensington Olympia.",
+          "validityPeriods": [
+            {
+              "$type": "Tfl.Api.Presentation.Entities.ValidityPeriod, Tfl.Api.Presentation.Entities",
+              "fromDate": "2026-12-24T04:30:00Z",
+              "toDate": "2026-12-25T01:29:00Z",
+              "isNow": false
+            }
+          ],
+          "disruption": {
+            "affectedRoutes": [
+              {
+                "name": "Edgware Road (Circle Line) Underground Station - Kensington (Olympia) Underground Station",
+                "routeSectionNaptanEntrySequence": [
+                  {
+                    "ordinal": 5,
+                    "stopPoint": {
+                      "naptanId": "940GZZLUECT",
+                      "commonName": "Earl's Court Underground Station"
+                    }
+                  },
+                  {
+                    "ordinal": 6,
+                    "stopPoint": {
+                      "naptanId": "940GZZLUKOY",
+                      "commonName": "Kensington (Olympia) Underground Station"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "Kensington (Olympia) Underground Station - Edgware Road (Circle Line) Underground Station",
+                "routeSectionNaptanEntrySequence": [
+                  {
+                    "ordinal": 0,
+                    "stopPoint": {
+                      "naptanId": "940GZZLUKOY",
+                      "commonName": "Kensington (Olympia) Underground Station"
+                    }
+                  },
+                  {
+                    "ordinal": 1,
+                    "stopPoint": {
+                      "naptanId": "940GZZLUECT",
+                      "commonName": "Earl's Court Underground Station"
+                    }
+                  }
+                ]
+              }
+            ],
+            "affectedStops": [
+              {
+                "naptanId": "940GZZLUECT",
+                "commonName": "Earl's Court Underground Station"
+              },
+              {
+                "naptanId": "940GZZLUKOY",
+                "commonName": "Kensington (Olympia) Underground Station"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "through": {
+    "journeys": [
+      {
+        "startDateTime": "2027-01-23T11:33:00",
+        "arrivalDateTime": "2027-01-23T11:47:00",
+        "duration": 14,
+        "legs": [
+          {
+            "duration": 14,
+            "departureTime": "2027-01-23T11:33:00",
+            "arrivalTime": "2027-01-23T11:47:00",
+            "mode": {
+              "id": "tube"
+            },
+            "instruction": {
+              "summary": "District line to Westminster"
+            },
+            "departurePoint": {
+              "naptanId": "940GZZLUWKN",
+              "commonName": "West Kensington Underground Station"
+            },
+            "arrivalPoint": {
+              "naptanId": "940GZZLUWSM",
+              "commonName": "Westminster Underground Station"
+            },
+            "path": {
+              "stopPoints": [
+                {
+                  "id": "940GZZLUECT",
+                  "name": "Earl's Court Underground Station"
+                },
+                {
+                  "id": "940GZZLUGTR",
+                  "name": "Gloucester Road Underground Station"
+                },
+                {
+                  "id": "940GZZLUSKS",
+                  "name": "South Kensington Underground Station"
+                },
+                {
+                  "id": "940GZZLUSSQ",
+                  "name": "Sloane Square Underground Station"
+                },
+                {
+                  "id": "940GZZLUVIC",
+                  "name": "Victoria Underground Station"
+                },
+                {
+                  "id": "940GZZLUSJP",
+                  "name": "St. James's Park Underground Station"
+                },
+                {
+                  "id": "940GZZLUWSM",
+                  "name": "Westminster Underground Station"
+                }
+              ]
+            },
+            "routeOptions": [
+              {
+                "lineIdentifier": {
+                  "id": "district",
+                  "name": "District"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "olympia": {
+    "journeys": [
+      {
+        "startDateTime": "2027-01-23T11:04:00",
+        "arrivalDateTime": "2027-01-23T11:08:00",
+        "duration": 4,
+        "legs": [
+          {
+            "duration": 4,
+            "departureTime": "2027-01-23T11:04:00",
+            "arrivalTime": "2027-01-23T11:08:00",
+            "mode": {
+              "id": "tube"
+            },
+            "instruction": {
+              "summary": "District line to Earl's Court"
+            },
+            "departurePoint": {
+              "naptanId": "940GZZLUKOY",
+              "commonName": "Kensington (Olympia) Underground Station"
+            },
+            "arrivalPoint": {
+              "naptanId": "940GZZLUECT",
+              "commonName": "Earl's Court Underground Station"
+            },
+            "path": {
+              "stopPoints": [
+                {
+                  "id": "940GZZLUECT",
+                  "name": "Earl's Court Underground Station"
+                }
+              ]
+            },
+            "routeOptions": [
+              {
+                "lineIdentifier": {
+                  "id": "district",
+                  "name": "District"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

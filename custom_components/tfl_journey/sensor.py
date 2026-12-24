@@ -17,7 +17,7 @@ from homeassistant.helpers.typing import StateType
 
 from .coordinator import TflConfigEntry
 from .entity import JourneyEntity
-from .planner import LONDON, STATUS_OPTIONS, Choice, Leg, Level, Plan, TimeSettings
+from .planner import LONDON, NO_SERVICE, STATUS_OPTIONS, Choice, Leg, Plan, TimeSettings
 
 PARALLEL_UPDATES = 0
 MAX_STATE_LENGTH = 255
@@ -75,11 +75,7 @@ def _route_attributes(plan: Plan, settings: TimeSettings) -> dict[str, Any]:
 def _status_attributes(plan: Plan, settings: TimeSettings) -> dict[str, Any]:
     lines = plan.best.option.lines if plan.best else {}
     known = plan.best.line_statuses if plan.best else {}
-    reasons = [
-        status.reason
-        for status in known.values()
-        if status.reason and status.level > Level.NONE
-    ]
+    reasons = [status.reason for status in plan.problems.values() if status.reason]
     return {
         "reason": "\n".join(reasons) or None,
         "lines": {
@@ -87,6 +83,26 @@ def _status_attributes(plan: Plan, settings: TimeSettings) -> dict[str, Any]:
             for line, name in lines.items()
         },
     }
+
+
+def _disruption_reason(plan: Plan) -> str | None:
+    """Return TfL's explanation, or a state that has a translation."""
+    if plan.problems:
+        reasons = [
+            (status.reason or f"{line}: {status.description}").strip()
+            for line, status in plan.problems.items()
+        ]
+        return _shorten(" ".join(reasons))
+    if plan.status is None:
+        return None
+    return NO_SERVICE if plan.best is None else "none"
+
+
+def _shorten(text: str) -> str:
+    """Return text that fits in a state."""
+    if len(text) <= MAX_STATE_LENGTH:
+        return text
+    return text[: MAX_STATE_LENGTH - 1].rstrip() + "…"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -121,9 +137,7 @@ SENSORS = (
     JourneySensorDescription(
         key="route",
         translation_key="route",
-        value=lambda plan: (
-            plan.best.option.route[:MAX_STATE_LENGTH] if plan.best else None
-        ),
+        value=lambda plan: _shorten(plan.best.option.route) if plan.best else None,
         attributes=_route_attributes,
     ),
     JourneySensorDescription(
@@ -133,6 +147,11 @@ SENSORS = (
         options=STATUS_OPTIONS,
         value=lambda plan: plan.status,
         attributes=_status_attributes,
+    ),
+    JourneySensorDescription(
+        key="disruption_reason",
+        translation_key="disruption_reason",
+        value=_disruption_reason,
     ),
 )
 

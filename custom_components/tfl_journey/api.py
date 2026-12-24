@@ -122,7 +122,8 @@ class TflClient:
             )
             if missing:
                 path = f"/Line/{_quote(','.join(missing))}/Status{dates}"
-                payload = await self._get(path)
+                # The detail includes which stops a closure affects.
+                payload = await self._get(path, {"detail": "true"})
                 with _checking_reply():
                     found = parse_statuses(payload)
                 fetched = time.monotonic()

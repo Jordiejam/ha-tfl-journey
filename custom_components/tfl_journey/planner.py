@@ -47,6 +47,8 @@ LEVEL_BY_SEVERITY = (
 
 # Closures that TfL gives a reliable end time for, unlike delays.
 CLOSURES = {1, 4, 5, 11, 20}
+# The ones that only close some of a line.
+PART_CLOSURES = {5, 11}
 
 
 @dataclass(frozen=True)
@@ -58,6 +60,8 @@ class LineStatus:
     reason: str | None = None
     periods: tuple[tuple[datetime, datetime], ...] = ()
     is_closure: bool = False
+    # The stops along a part closure, by ID. Empty if it could be anywhere.
+    closed_stops: frozenset[str] = frozenset()
 
     def applies(self, start: datetime, end: datetime) -> bool:
         """Return whether this overlaps a period.
@@ -67,6 +71,16 @@ class LineStatus:
         return not self.periods or any(
             begins < end and ends > start for begins, ends in self.periods
         )
+
+    def misses(self, stops: frozenset[str]) -> bool:
+        """Return whether this closes a part of the line that a trip doesn't use.
+
+        The part between two stops is what's closed, so using just one of them is
+        fine. If we don't know where the closure or the trip goes, assume they meet.
+        """
+        if len(self.closed_stops) < 2 or not stops:
+            return False
+        return len(self.closed_stops & stops) < 2
 
 
 NOTHING_WRONG = LineStatus(Level.NONE, "Good Service")
@@ -84,6 +98,8 @@ class Leg:
     destination: str
     lines: Mapping[str, str]
     summary: str
+    # Every stop it calls at or passes, by ID. Empty if TfL left any out.
+    stops: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -104,6 +120,11 @@ class Option:
     def lines(self) -> dict[str, str]:
         """Return every line used, as ID to name."""
         return {key: name for leg in self.legs for key, name in leg.lines.items()}
+
+    def stops_on(self, line: str) -> frozenset[str]:
+        """Return the stops used on a line, or none if we don't know them all."""
+        legs = [leg.stops for leg in self.legs if line in leg.lines]
+        return frozenset().union(*legs) if all(legs) else frozenset()
 
     @property
     def route(self) -> str:
@@ -164,6 +185,17 @@ class Plan:
     def status(self) -> str | None:
         """Return the worst status on the route, or None if unknown."""
         return self.best.status if self.best else NO_SERVICE
+
+    @property
+    def problems(self) -> dict[str, LineStatus]:
+        """Return what's wrong on the route, by line name."""
+        if self.best is None:
+            return {}
+        return {
+            self.best.option.lines[line]: status
+            for line, status in self.best.line_statuses.items()
+            if status.level > Level.NONE
+        }
 
     @property
     def disruption(self) -> timedelta:
@@ -262,7 +294,7 @@ class Timetable:
         """Work out one option's status and leave time."""
         leave_by = self._undisrupted_leave_by(option)
         known = {
-            line: self._worst(statuses[line], leave_by, now)
+            line: self._worst(statuses[line], option.stops_on(line), leave_by, now)
             for line in option.lines
             if line in statuses
         }
@@ -276,12 +308,16 @@ class Timetable:
         return Choice(option, leave_by, status, known)
 
     def _worst(
-        self, statuses: Iterable[LineStatus], leave_by: datetime, now: datetime
+        self,
+        statuses: Iterable[LineStatus],
+        stops: frozenset[str],
+        leave_by: datetime,
+        now: datetime,
     ) -> LineStatus:
         """Return the worst of a line's statuses that matter for a trip.
 
         A live delay counts from now, because TfL can only guess when it will end.
-        A closure only counts if it lasts until you leave.
+        A closure only counts if it lasts until you leave and is on your way.
         """
         when_leaving = max(leave_by, now)
         watching = self.is_watching(now)
@@ -289,7 +325,8 @@ class Timetable:
             (
                 status
                 for status in statuses
-                if status.applies(
+                if not status.misses(stops)
+                and status.applies(
                     now if watching and not status.is_closure else when_leaving,
                     self.target,
                 )

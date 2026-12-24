@@ -21,6 +21,7 @@ from .conftest import WEDNESDAY, MoveTo, SetUp, journey_data
 from .fake_tfl import (
     CLOSED,
     MINOR_DELAYS,
+    PART_CLOSURE,
     PLANNED_CLOSURE,
     SEVERE_DELAYS,
     FakeTfl,
@@ -30,6 +31,7 @@ from .fake_tfl import (
 LEAVE = "sensor.work_leave_by"
 STATUS = "sensor.work_status"
 DISRUPTED = "binary_sensor.work_disrupted"
+REASON = "sensor.work_disruption_reason"
 
 
 def value(hass: HomeAssistant, entity_id: str) -> str:
@@ -245,6 +247,83 @@ async def test_earlier_trip_on_a_line_that_is_still_closed(
     assert london(hass, LEAVE) == "06 08:25"
     alternative = hass.states.get("sensor.work_route").attributes["alternatives"][0]
     assert alternative["status"] == "severe_disruption"
+
+
+@pytest.mark.parametrize(
+    ("severity", "closed", "status"),
+    [
+        (PART_CLOSURE, ["stop1", "stop8", "stop9"], "good_service"),
+        (PART_CLOSURE, ["stop0", "stop1"], "severe_disruption"),
+        # Without two stops we can't tell where the closure is.
+        (PART_CLOSURE, [], "severe_disruption"),
+        (PART_CLOSURE, ["stop8"], "severe_disruption"),
+        # Whole-line closures and delays count wherever they are.
+        (PLANNED_CLOSURE, ["stop8", "stop9"], "severe_disruption"),
+        (SEVERE_DELAYS, ["stop8", "stop9"], "severe_disruption"),
+    ],
+)
+async def test_part_closure(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    tfl: FakeTfl,
+    set_up: SetUp,
+    severity: int,
+    closed: list[str],
+    status: str,
+) -> None:
+    """A closure elsewhere on the line doesn't matter."""
+    freezer.move_to(f"{WEDNESDAY} 07:30")
+    tfl.severities = {"district": severity}
+    tfl.closed_stops = {"district": closed}
+    await set_up()
+    good = status == "good_service"
+    assert value(hass, STATUS) == status
+    assert value(hass, DISRUPTED) == ("off" if good else "on")
+    assert london(hass, LEAVE) == ("06 08:10" if good else "06 07:55")
+    assert value(hass, REASON) == ("none" if good else "Something about district")
+
+
+async def test_part_closure_when_a_stop_is_unknown(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, tfl: FakeTfl, set_up: SetUp
+) -> None:
+    """If TfL leaves out one of the trip's stops, the closure counts."""
+    freezer.move_to(f"{WEDNESDAY} 07:30")
+    trip = journey(f"{WEDNESDAY}T08:10:00", f"{WEDNESDAY}T08:59:00", "district")
+    trip["legs"][1]["path"]["stopPoints"].insert(0, {"name": "No ID"})
+    tfl.journeys = [trip]
+    tfl.severities = {"district": PART_CLOSURE}
+    tfl.closed_stops = {"district": ["stop8", "stop9"]}
+    await set_up()
+    assert value(hass, STATUS) == "severe_disruption"
+
+
+async def test_disruption_reason(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    tfl: FakeTfl,
+    set_up: SetUp,
+    move_to: MoveTo,
+) -> None:
+    """Long reasons are cut to fit, and missing ones fall back to the description."""
+    freezer.move_to(f"{WEDNESDAY} 07:30")
+    tfl.severities = {"district": SEVERE_DELAYS}
+    tfl.reason = "{} " + "x" * 300
+    await set_up()
+    assert len(value(hass, REASON)) == 255
+    assert value(hass, REASON).endswith("x…")
+    assert len(hass.states.get(STATUS).attributes["reason"]) > 300
+
+    tfl.reason = ""
+    await move_to(f"{WEDNESDAY} 07:36")
+    assert value(hass, REASON) == "District: Described by TfL"
+
+    tfl.line_status = 500
+    await move_to(f"{WEDNESDAY} 07:42")
+    assert value(hass, REASON) == "unknown"
+
+    tfl.trips = []
+    await move_to(f"{WEDNESDAY} 07:48")
+    assert value(hass, REASON) == "no_service"
 
 
 async def test_missed_time_stays_until_target(

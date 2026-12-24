@@ -12,7 +12,7 @@ from pytest_homeassistant.test_util.aiohttp import (
 from yarl import URL
 
 GOOD, MINOR_DELAYS, SEVERE_DELAYS, CLOSED = 10, 9, 6, 20
-PLANNED_CLOSURE = 4
+PLANNED_CLOSURE, PART_CLOSURE = 4, 5
 NAMES = {"district": "District", "jubilee": "Jubilee", "c2c": "c2c"}
 
 
@@ -22,7 +22,10 @@ def line(line_id: str) -> dict[str, Any]:
 
 
 def journey(start: str, end: str, *lines: str) -> dict[str, Any]:
-    """Return a trip between two local times: a short walk, then a leg per line."""
+    """Return a trip between two local times: a short walk, then a leg per line.
+
+    The stops are called stop0, stop1 and so on, with one leg between each pair.
+    """
     begin, finish = datetime.fromisoformat(start), datetime.fromisoformat(end)
     minutes = int((finish - begin) / timedelta(minutes=1))
     ride = (finish - begin) / (len(lines) or 1)
@@ -36,15 +39,17 @@ def journey(start: str, end: str, *lines: str) -> dict[str, Any]:
                 "departureTime": depart.isoformat(timespec="seconds"),
                 "arrivalTime": arrive.isoformat(timespec="seconds"),
                 "departurePoint": {
+                    "naptanId": f"stop{number}",
                     "commonName": "Aville Underground Station"
                     if number == 0
-                    else f"Change {number} Underground Station"
+                    else f"Change {number} Underground Station",
                 },
                 "arrivalPoint": {
                     "commonName": "Beeton Underground Station"
                     if number == len(lines) - 1
                     else f"Change {number + 1} Underground Station"
                 },
+                "path": {"stopPoints": [{"id": f"stop{number + 1}"}]},
                 "instruction": {"summary": f"{NAMES.get(line_id, line_id)} line"},
                 "routeOptions": [line(line_id)],
             }
@@ -81,6 +86,8 @@ class FakeTfl:
         self.planned: dict[str, int] = {}
         self.periods: list[tuple[str, str]] = []
         self.line_periods: dict[str, list[tuple[str, str]]] = {}
+        self.closed_stops: dict[str, list[str]] = {}
+        self.reason = "Something about {}"
         self.bad_keys: set[str] = set()
         self.journey_status = 200
         self.line_status = 200
@@ -143,7 +150,13 @@ class FakeTfl:
                         ],
                         "statusSeverity": severities.get(line_id, GOOD),
                         "statusSeverityDescription": "Described by TfL",
-                        "reason": f"Something about {line_id}",
+                        "reason": self.reason.format(line_id),
+                        "disruption": {
+                            "affectedStops": [
+                                {"naptanId": stop}
+                                for stop in self.closed_stops.get(line_id, [])
+                            ]
+                        },
                     }
                 ],
             }
