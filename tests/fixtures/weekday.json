@@ -1,0 +1,212 @@
+{
+ "journeys": [
+  {
+   "startDateTime": "2027-01-06T09:05:00",
+   "duration": 20,
+   "arrivalDateTime": "2027-01-06T09:25:00",
+   "alternativeRoute": false,
+   "legs": [
+    {
+     "duration": 20,
+     "instruction": {
+      "summary": "Jubilee line to Waterloo",
+      "detailed": "Jubilee line towards West Hampstead",
+      "steps": []
+     },
+     "departureTime": "2027-01-06T09:05:00",
+     "arrivalTime": "2027-01-06T09:25:00",
+     "departurePoint": {
+      "naptanId": "940GZZLUSTD",
+      "platformName": "",
+      "icsCode": "1000226",
+      "individualStopId": "9400ZZLUSTD3",
+      "commonName": "Stratford Underground Station",
+      "placeType": "StopPoint",
+      "lat": 51.540944939172995,
+      "lon": -0.003149833654
+     },
+     "arrivalPoint": {
+      "naptanId": "940GZZLUWLO",
+      "platformName": "",
+      "icsCode": "1000254",
+      "individualStopId": "9400ZZLUWLO8",
+      "commonName": "Waterloo Underground Station",
+      "placeType": "StopPoint",
+      "lat": 51.503331469898,
+      "lon": -0.113021065994
+     },
+     "routeOptions": [
+      {
+       "name": "Jubilee",
+       "directions": [
+        "West Hampstead Underground Station"
+       ],
+       "lineIdentifier": {
+        "id": "jubilee",
+        "name": "Jubilee",
+        "type": "Line",
+        "routeType": "Unknown",
+        "status": "Unknown"
+       },
+       "direction": "Inbound"
+      }
+     ],
+     "mode": {
+      "id": "tube",
+      "name": "tube",
+      "type": "Mode",
+      "routeType": "Unknown",
+      "status": "Unknown",
+      "motType": "1",
+      "network": "tfl"
+     },
+     "plannedWorks": [],
+     "distance": 34.0,
+     "isDisrupted": false,
+     "hasFixedLocations": true,
+     "scheduledDepartureTime": "2027-01-06T09:05:00",
+     "scheduledArrivalTime": "2027-01-06T09:25:00"
+    }
+   ]
+  },
+  {
+   "startDateTime": "2027-01-06T09:08:00",
+   "duration": 19,
+   "arrivalDateTime": "2027-01-06T09:27:00",
+   "alternativeRoute": false,
+   "legs": [
+    {
+     "duration": 19,
+     "instruction": {
+      "summary": "Jubilee line to Waterloo",
+      "detailed": "Jubilee line towards Stanmore",
+      "steps": []
+     },
+     "departureTime": "2027-01-06T09:08:00",
+     "arrivalTime": "2027-01-06T09:27:00",
+     "departurePoint": {
+      "naptanId": "940GZZLUSTD",
+      "platformName": "",
+      "icsCode": "1000226",
+      "individualStopId": "9400ZZLUSTD3",
+      "commonName": "Stratford Underground Station",
+      "placeType": "StopPoint",
+      "lat": 51.540944939172995,
+      "lon": -0.003149833654
+     },
+     "arrivalPoint": {
+      "naptanId": "940GZZLUWLO",
+      "platformName": "",
+      "icsCode": "1000254",
+      "individualStopId": "9400ZZLUWLO8",
+      "commonName": "Waterloo Underground Station",
+      "placeType": "StopPoint",
+      "lat": 51.503331469898,
+      "lon": -0.113021065994
+     },
+     "routeOptions": [
+      {
+       "name": "Jubilee",
+       "directions": [
+        "Stanmore Underground Station"
+       ],
+       "lineIdentifier": {
+        "id": "jubilee",
+        "name": "Jubilee",
+        "type": "Line",
+        "routeType": "Unknown",
+        "status": "Unknown"
+       },
+       "direction": "Inbound"
+      }
+     ],
+     "mode": {
+      "id": "tube",
+      "name": "tube",
+      "type": "Mode",
+      "routeType": "Unknown",
+      "status": "Unknown",
+      "motType": "1",
+      "network": "tfl"
+     },
+     "plannedWorks": [],
+     "distance": 34.0,
+     "isDisrupted": false,
+     "hasFixedLocations": true,
+     "scheduledDepartureTime": "2027-01-06T09:08:00",
+     "scheduledArrivalTime": "2027-01-06T09:27:00"
+    }
+   ]
+  },
+  {
+   "startDateTime": "2027-01-06T09:10:00",
+   "duration": 20,
+   "arrivalDateTime": "2027-01-06T09:30:00",
+   "alternativeRoute": false,
+   "legs": [
+    {
+     "duration": 20,
+     "instruction": {
+      "summary": "Jubilee line to Waterloo",
+      "detailed": "Jubilee line towards Stanmore",
+      "steps": []
+     },
+     "departureTime": "2027-01-06T09:10:00",
+     "arrivalTime": "2027-01-06T09:30:00",
+     "departurePoint": {
+      "naptanId": "940GZZLUSTD",
+      "platformName": "",
+      "icsCode": "1000226",
+      "individualStopId": "9400ZZLUSTD3",
+      "commonName": "Stratford Underground Station",
+      "placeType": "StopPoint",
+      "lat": 51.540944939172995,
+      "lon": -0.003149833654
+     },
+     "arrivalPoint": {
+      "naptanId": "940GZZLUWLO",
+      "platformName": "",
+      "icsCode": "1000254",
+      "individualStopId": "9400ZZLUWLO8",
+      "commonName": "Waterloo Underground Station",
+      "placeType": "StopPoint",
+      "lat": 51.503331469898,
+      "lon": -0.113021065994
+     },
+     "routeOptions": [
+      {
+       "name": "Jubilee",
+       "directions": [
+        "Stanmore Underground Station"
+       ],
+       "lineIdentifier": {
+        "id": "jubilee",
+        "name": "Jubilee",
+        "type": "Line",
+        "routeType": "Unknown",
+        "status": "Unknown"
+       },
+       "direction": "Inbound"
+      }
+     ],
+     "mode": {
+      "id": "tube",
+      "name": "tube",
+      "type": "Mode",
+      "routeType": "Unknown",
+      "status": "Unknown",
+      "motType": "1",
+      "network": "tfl"
+     },
+     "plannedWorks": [],
+     "distance": 34.0,
+     "isDisrupted": false,
+     "hasFixedLocations": true,
+     "scheduledDepartureTime": "2027-01-06T09:10:00",
+     "scheduledArrivalTime": "2027-01-06T09:30:00"
+    }
+   ]
+  }
+ ],
+ "recommendedMaxAgeMinutes": 5
+}

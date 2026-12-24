@@ -1,0 +1,243 @@
+"""Work out when to leave.
+
+Pure functions only: nothing here imports Home Assistant or does any I/O.
+All datetimes are timezone-aware and in UTC, so clock changes can't skew the sums.
+"""
+
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
+from datetime import UTC, datetime, time, timedelta
+from enum import IntEnum
+from zoneinfo import ZoneInfo
+
+LONDON = ZoneInfo("Europe/London")
+
+# TfL can answer with the night before when nothing runs, e.g. on Christmas Day.
+MAX_EARLY = timedelta(minutes=90)
+
+GOOD_SERVICE = "good_service"
+MINOR = "minor_disruption"
+SEVERE = "severe_disruption"
+NO_SERVICE = "no_service"
+STATUS_OPTIONS = [GOOD_SERVICE, MINOR, SEVERE, NO_SERVICE]
+
+
+class Level(IntEnum):
+    """How bad a line status is."""
+
+    NONE = 0
+    MINOR = 1
+    SEVERE = 2
+
+
+STATUS_BY_LEVEL = {
+    Level.NONE: GOOD_SERVICE,
+    Level.MINOR: MINOR,
+    Level.SEVERE: SEVERE,
+}
+
+# TfL's severity numbers are not in order of badness, so look them up.
+# 20 (Service Closed) is normal overnight, but we only use live statuses inside the
+# watch window, where it means the line you need isn't running.
+LEVEL_BY_SEVERITY = (
+    dict.fromkeys((10, 12, 13, 18, 19), Level.NONE)
+    | dict.fromkeys((0, 7, 9, 14, 15, 17), Level.MINOR)
+    | dict.fromkeys((1, 2, 3, 4, 5, 6, 8, 11, 16, 20), Level.SEVERE)
+)
+
+# Closures that TfL gives a reliable end time for, unlike delays.
+CLOSURES = {1, 4, 5, 11, 20}
+
+
+@dataclass(frozen=True)
+class LineStatus:
+    """The worst current status of one line."""
+
+    level: Level
+    description: str
+    reason: str | None = None
+
+
+@dataclass(frozen=True)
+class Leg:
+    """One part of a trip. `lines` maps line ID to name, and is empty for walking."""
+
+    mode: str
+    minutes: int
+    depart: datetime
+    arrive: datetime
+    origin: str
+    destination: str
+    lines: Mapping[str, str]
+    summary: str
+
+
+@dataclass(frozen=True)
+class Option:
+    """One way of making the journey."""
+
+    depart: datetime
+    arrive: datetime
+    minutes: int
+    legs: tuple[Leg, ...]
+
+    @property
+    def rides(self) -> list[Leg]:
+        """Return the legs that use a line."""
+        return [leg for leg in self.legs if leg.lines]
+
+    @property
+    def lines(self) -> dict[str, str]:
+        """Return every line used, as ID to name."""
+        return {key: name for leg in self.legs for key, name in leg.lines.items()}
+
+    @property
+    def route(self) -> str:
+        """Return a short description, e.g. "Stratford > Jubilee > Waterloo"."""
+        if not self.rides:
+            return "Walk"
+        return " > ".join(
+            [
+                self.rides[0].origin,
+                *("/".join(leg.lines.values()) for leg in self.rides),
+                self.rides[-1].destination,
+            ]
+        )
+
+
+@dataclass(frozen=True)
+class TimeSettings:
+    """The settings that affect the sums."""
+
+    arrive_by: time
+    spare: timedelta
+    extra_minor: timedelta
+    extra_severe: timedelta
+    watch_window: timedelta
+
+    def extra_for(self, level: Level) -> timedelta:
+        """Return the extra time to allow for a level of disruption."""
+        return {
+            Level.NONE: timedelta(0),
+            Level.MINOR: self.extra_minor,
+            Level.SEVERE: self.extra_severe,
+        }[level]
+
+
+@dataclass(frozen=True)
+class Choice:
+    """An option with its leave time and status worked out."""
+
+    option: Option
+    leave_by: datetime
+    status: str | None  # None means we could not find out
+
+
+@dataclass(frozen=True)
+class Plan:
+    """The answer for one journey."""
+
+    target: datetime
+    best: Choice | None
+    alternatives: tuple[Choice, ...]
+    # When you would leave if nothing was disrupted.
+    planned_leave_by: datetime | None
+    statuses: Mapping[str, LineStatus]
+    watching: bool
+
+    @property
+    def status(self) -> str | None:
+        """Return the worst status on the route, or None if unknown."""
+        return self.best.status if self.best else NO_SERVICE
+
+    @property
+    def disruption(self) -> timedelta:
+        """Return how much earlier disruption makes you leave."""
+        if self.best is None or self.planned_leave_by is None:
+            return timedelta(0)
+        return self.planned_leave_by - self.best.leave_by
+
+
+def next_target(arrive_by: time, now: datetime) -> datetime:
+    """Return the next time "arrive by" comes round in London."""
+    today = now.astimezone(LONDON).date()
+    target = datetime.combine(today, arrive_by, LONDON).astimezone(UTC)
+    if target > now:
+        return target
+    tomorrow = today + timedelta(days=1)
+    return datetime.combine(tomorrow, arrive_by, LONDON).astimezone(UTC)
+
+
+def usable_options(options: Iterable[Option], target: datetime) -> list[Option]:
+    """Drop options that arrive after the target, or far too early."""
+    return [
+        option
+        for option in options
+        if timedelta(0) <= target - option.arrive <= MAX_EARLY
+    ]
+
+
+def planned_leave_time(
+    options: Iterable[Option], settings: TimeSettings
+) -> datetime | None:
+    """Return the latest leave time if nothing is disrupted."""
+    latest = max((option.depart for option in options), default=None)
+    return latest - settings.spare if latest else None
+
+
+def in_watch_window(
+    planned_leave_by: datetime | None,
+    target: datetime,
+    settings: TimeSettings,
+    now: datetime,
+) -> bool:
+    """Return True once live status should count."""
+    if planned_leave_by is None:
+        return False
+    return planned_leave_by - settings.watch_window <= now < target
+
+
+def make_plan(
+    options: list[Option],
+    target: datetime,
+    settings: TimeSettings,
+    statuses: Mapping[str, LineStatus] | None,
+    *,
+    watching: bool,
+) -> Plan:
+    """Pick the option that lets you leave latest.
+
+    `options` must already be filtered. `statuses` is None if the lookup failed.
+    Outside the watch window they are only planned closures, which show in the status
+    but add no extra time.
+    """
+    known = statuses or {}
+
+    def choose(option: Option) -> Choice:
+        levels = [known[line].level for line in option.lines if line in known]
+        worst = max(levels, default=Level.NONE)
+        if worst is Level.NONE and len(levels) < len(option.lines):
+            status = None  # a line is missing, so we can't call it good
+        else:
+            status = STATUS_BY_LEVEL[worst]
+        leave_by = option.depart - settings.spare
+        if watching:
+            leave_by -= settings.extra_for(worst)
+        return Choice(option, leave_by, status)
+
+    choices = sorted(
+        map(choose, options),
+        key=lambda choice: (
+            -choice.leave_by.timestamp(),
+            len(choice.option.rides),
+            choice.option.minutes,
+        ),
+    )
+    return Plan(
+        target=target,
+        best=choices[0] if choices else None,
+        alternatives=tuple(choices[1:]),
+        planned_leave_by=planned_leave_time(options, settings),
+        statuses=known,
+        watching=watching,
+    )

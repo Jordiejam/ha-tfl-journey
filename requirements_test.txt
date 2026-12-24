@@ -1,0 +1,3 @@
+# Keep this in step with the Home Assistant version being tested.
+pytest-homeassistant==2026.12.2
+ruff

@@ -1,0 +1,197 @@
+{
+  "config": {
+    "step": {
+      "shared": {
+        "title": "Shared settings",
+        "description": "These apply to every journey. You add journeys after this.",
+        "data": {
+          "api_key": "API key",
+          "normal_refresh": "Normal refresh",
+          "watch_refresh": "Refresh near leaving time"
+        },
+        "data_description": {
+          "api_key": "Optional. TfL works without one, but allows more requests with a free key from api-portal.tfl.gov.uk.",
+          "normal_refresh": "How often to check TfL most of the day.",
+          "watch_refresh": "How often to check once it's nearly time to leave."
+        }
+      },
+      "reauth_confirm": {
+        "title": "TfL refused the API key",
+        "description": "Enter a new key, or leave it blank to carry on without one.",
+        "data": { "api_key": "API key" },
+        "data_description": { "api_key": "A free key from api-portal.tfl.gov.uk." }
+      }
+    },
+    "error": {
+      "cannot_connect": "Couldn't reach TfL. Check your internet connection and try again.",
+      "key_refused": "TfL refused the API key. Check it, or leave it blank.",
+      "no_route": "TfL couldn't answer. Try again in a few minutes.",
+      "rate_limited": "TfL is asking us to slow down. Wait a few minutes and try again."
+    },
+    "abort": {
+      "already_configured": "TfL Journey is already set up. Add journeys to it instead.",
+      "reauth_successful": "The API key was updated.",
+      "reconfigure_successful": "The shared settings were updated."
+    }
+  },
+  "config_subentries": {
+    "journey": {
+      "entry_type": "Journey",
+      "initiate_flow": {
+        "user": "Add journey",
+        "reconfigure": "Change journey"
+      },
+      "step": {
+        "details": {
+          "title": "Journey",
+          "description": "For the start and destination, pick a zone or type a station, postcode or place.",
+          "data": {
+            "name": "Name",
+            "start": "Start",
+            "destination": "Destination",
+            "arrive_by": "Arrive by"
+          },
+          "data_description": {
+            "name": "What to call this journey, such as Work.",
+            "start": "Where you set off from.",
+            "destination": "Where you're going.",
+            "arrive_by": "The time you need to be there."
+          },
+          "sections": {
+            "advanced": {
+              "name": "Advanced",
+              "data": {
+                "spare_time": "Spare time",
+                "extra_minor": "Extra time for minor disruption",
+                "extra_severe": "Extra time for severe disruption",
+                "watch_window": "Start checking for disruption",
+                "modes": "Transport",
+                "preference": "Prefer",
+                "walking_speed": "Walking speed",
+                "max_walking_minutes": "Longest walk",
+                "via": "Via"
+              },
+              "data_description": {
+                "spare_time": "Always leave this much earlier.",
+                "extra_minor": "Leave this much earlier for minor delays. 0 turns it off.",
+                "extra_severe": "Leave this much earlier for severe delays, closures and suspensions. 0 turns it off.",
+                "watch_window": "How long before leaving that live line status starts to count.",
+                "modes": "Leave empty to allow everything.",
+                "preference": "What TfL should look for in a route.",
+                "walking_speed": "How fast you walk.",
+                "max_walking_minutes": "Leave empty for TfL's usual limit.",
+                "via": "Optional. Somewhere to travel through."
+              }
+            }
+          }
+        },
+        "pick": {
+          "title": "Which place did you mean?",
+          "description": "TfL found more than one match.",
+          "data": {
+            "start": "Start",
+            "destination": "Destination",
+            "via": "Via"
+          }
+        },
+        "confirm": {
+          "title": "Is this the right journey?",
+          "description": "**{route}**, {minutes} min\n\nLeave {leave}, arrive {arrive} on {date}\n\nFrom: {start}\n\nTo: {destination}\n\nTfL sometimes guesses at places it doesn't recognise, so check these are right.",
+          "menu_options": {
+            "save": "Yes, save it",
+            "details": "No, change it"
+          }
+        }
+      },
+      "error": {
+        "cannot_connect": "Couldn't reach TfL. Check your internet connection and try again.",
+        "key_refused": "TfL refused your API key. Change it in the shared settings.",
+        "no_route": "TfL couldn't find a route. Check the start, destination and transport choices.",
+        "place_not_found": "TfL doesn't recognise this place. Try a station name or a postcode.",
+        "rate_limited": "TfL is asking us to slow down. Wait a few minutes and try again.",
+        "destination_missing": "Enter a destination.",
+        "same_place": "The start and destination are the same."
+      },
+      "abort": {
+        "entry_not_loaded": "TfL Journey isn't running. Enable it, then try again.",
+        "reconfigure_successful": "The journey was updated."
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "disrupted": { "name": "Disrupted" }
+    },
+    "button": {
+      "refresh": { "name": "Refresh" }
+    },
+    "number": {
+      "spare_time": { "name": "Spare time" },
+      "extra_minor": { "name": "Extra if minor" },
+      "extra_severe": { "name": "Extra if severe" }
+    },
+    "sensor": {
+      "leave_by": {
+        "name": "Leave by",
+        "state_attributes": {
+          "planned_leave_by": { "name": "Leave by without disruption" },
+          "spare_minutes": { "name": "Spare time" },
+          "disruption_minutes": { "name": "Time lost to disruption" }
+        }
+      },
+      "journey_time": { "name": "Journey time" },
+      "arrival": { "name": "Arrival" },
+      "route": {
+        "name": "Route",
+        "state_attributes": {
+          "legs": { "name": "Legs" },
+          "alternatives": { "name": "Alternatives" }
+        }
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "good_service": "Good service",
+          "minor_disruption": "Minor disruption",
+          "severe_disruption": "Severe disruption",
+          "no_service": "No service"
+        },
+        "state_attributes": {
+          "reason": { "name": "Reason" },
+          "lines": { "name": "Lines" }
+        }
+      }
+    },
+    "time": {
+      "arrive_by": { "name": "Arrive by" }
+    }
+  },
+  "exceptions": {
+    "key_refused": { "message": "TfL refused the API key." }
+  },
+  "selector": {
+    "modes": {
+      "options": {
+        "tube": "Tube",
+        "elizabeth-line": "Elizabeth line",
+        "overground": "Overground",
+        "dlr": "DLR",
+        "national-rail": "National Rail",
+        "bus": "Bus",
+        "tram": "Tram",
+        "river-bus": "River bus",
+        "cable-car": "Cable car"
+      }
+    },
+    "preference": {
+      "options": {
+        "least_time": "Quickest",
+        "least_interchange": "Fewest changes",
+        "least_walking": "Least walking"
+      }
+    },
+    "walking_speed": {
+      "options": { "slow": "Slow", "average": "Average", "fast": "Fast" }
+    }
+  }
+}

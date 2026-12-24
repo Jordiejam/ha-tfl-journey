@@ -1,0 +1,241 @@
+{
+ "toLocationDisambiguation": {
+  "disambiguationOptions": [
+   {
+    "parameterValue": "1000254",
+    "place": {
+     "naptanId": "490000254S",
+     "modes": [
+      "national-rail",
+      "tube",
+      "bus",
+      "coach"
+     ],
+     "icsCode": "1000254",
+     "stopType": "stop",
+     "commonName": "Waterloo (London), London Waterloo",
+     "placeType": "StopPoint",
+     "lat": 51.503541404637,
+     "lon": -0.113214119927
+    },
+    "matchQuality": 965
+   },
+   {
+    "parameterValue": "51.504593430775,-0.114885376901",
+    "place": {
+     "commonName": "London Borough of Lambeth, Waterloo Tap",
+     "placeType": "PointOfInterest",
+     "lat": 51.504593430775,
+     "lon": -0.114885376901
+    },
+    "matchQuality": 965
+   },
+   {
+    "parameterValue": "1014275",
+    "place": {
+     "naptanId": "490G00014275",
+     "modes": [
+      "bus"
+     ],
+     "icsCode": "1014275",
+     "stopType": "stop",
+     "commonName": "Waterloo (London), Waterloo Road (SE1)",
+     "placeType": "StopPoint",
+     "lat": 51.505397636180994,
+     "lon": -0.112330504673
+    },
+    "matchQuality": 962
+   },
+   {
+    "parameterValue": "1001313",
+    "place": {
+     "naptanId": "910GWLOE",
+     "modes": [
+      "national-rail"
+     ],
+     "icsCode": "1001313",
+     "stopType": "stop",
+     "commonName": "Waterloo (London), Waterloo East",
+     "placeType": "StopPoint",
+     "lat": 51.504011617064,
+     "lon": -0.11002467893399999
+    },
+    "matchQuality": 962
+   },
+   {
+    "parameterValue": "1015633",
+    "place": {
+     "naptanId": "910GEPSM",
+     "modes": [
+      "bus"
+     ],
+     "icsCode": "1015633",
+     "stopType": "stop",
+     "commonName": "London, Waterloo Road (KT19)",
+     "placeType": "StopPoint",
+     "lat": 51.334819114324006,
+     "lon": -0.267928916795
+    },
+    "matchQuality": 962
+   },
+   {
+    "parameterValue": "51.498665748832,-0.09974277028",
+    "place": {
+     "commonName": "London Borough of Southwark, Waterloo Cars",
+     "placeType": "PointOfInterest",
+     "lat": 51.498665748832,
+     "lon": -0.09974277028
+    },
+    "matchQuality": 962
+   },
+   {
+    "parameterValue": "51.503751006751,-0.110035461949",
+    "place": {
+     "commonName": "London Borough of Lambeth, Waterloo Caf\u00e9",
+     "placeType": "PointOfInterest",
+     "lat": 51.503751006751,
+     "lon": -0.110035461949
+    },
+    "matchQuality": 962
+   },
+   {
+    "parameterValue": "51.499816172638,-0.107489573205",
+    "place": {
+     "commonName": "Southwark, WATERLOO ROAD",
+     "placeType": "StopPoint",
+     "lat": 51.499816172638,
+     "lon": -0.107489573205
+    },
+    "matchQuality": 962
+   },
+   {
+    "parameterValue": "51.570919595638,-0.021866085012",
+    "place": {
+     "commonName": "Walthamstow, WATERLOO ROAD",
+     "placeType": "StopPoint",
+     "lat": 51.570919595638,
+     "lon": -0.021866085012
+    },
+    "matchQuality": 962
+   },
+   {
+    "parameterValue": "51.502717319884,-0.110063821418",
+    "place": {
+     "commonName": "Lambeth, WATERLOO ROAD",
+     "placeType": "StopPoint",
+     "lat": 51.502717319884,
+     "lon": -0.110063821418
+    },
+    "matchQuality": 962
+   },
+   {
+    "parameterValue": "51.364186740249,-0.180573628946",
+    "place": {
+     "commonName": "Sutton (London), WATERLOO ROAD",
+     "placeType": "StopPoint",
+     "lat": 51.364186740249,
+     "lon": -0.18057362894600001
+    },
+    "matchQuality": 962
+   },
+   {
+    "parameterValue": "51.537663808397,0.036534735681",
+    "place": {
+     "commonName": "West Ham (London), WATERLOO ROAD",
+     "placeType": "StopPoint",
+     "lat": 51.537663808397,
+     "lon": 0.036534735681
+    },
+    "matchQuality": 962
+   },
+   {
+    "parameterValue": "51.59335371929,0.079696095507",
+    "place": {
+     "commonName": "Redbridge (London), WATERLOO ROAD",
+     "placeType": "StopPoint",
+     "lat": 51.59335371929,
+     "lon": 0.079696095507
+    },
+    "matchQuality": 962
+   },
+   {
+    "parameterValue": "51.567122238614,-0.236606063724",
+    "place": {
+     "commonName": "Willesden, WATERLOO ROAD",
+     "placeType": "StopPoint",
+     "lat": 51.567122238614,
+     "lon": -0.236606063724
+    },
+    "matchQuality": 962
+   },
+   {
+    "parameterValue": "51.538598479118,-0.486433590051",
+    "place": {
+     "commonName": "Hillingdon, WATERLOO ROAD",
+     "placeType": "StopPoint",
+     "lat": 51.538598479117994,
+     "lon": -0.486433590051
+    },
+    "matchQuality": 962
+   },
+   {
+    "parameterValue": "51.572440323958,0.180063497894",
+    "place": {
+     "commonName": "Havering-Atte-Bower, WATERLOO ROAD",
+     "placeType": "StopPoint",
+     "lat": 51.572440323958,
+     "lon": 0.180063497894
+    },
+    "matchQuality": 962
+   },
+   {
+    "parameterValue": "51.50852145281,-0.076016299378",
+    "place": {
+     "commonName": "London Borough of Tower Hamlets, Waterloo Block",
+     "placeType": "PointOfInterest",
+     "lat": 51.508521452809994,
+     "lon": -0.076016299378
+    },
+    "matchQuality": 958
+   },
+   {
+    "parameterValue": "51.543092105656,-0.487640073942",
+    "place": {
+     "commonName": "London Borough of Hillingdon, Waterloo Wharf",
+     "placeType": "PointOfInterest",
+     "lat": 51.543092105656,
+     "lon": -0.487640073942
+    },
+    "matchQuality": 958
+   },
+   {
+    "parameterValue": "51.505380227294,-0.109017014383",
+    "place": {
+     "commonName": "London Borough of Lambeth, Waterloo Court",
+     "placeType": "PointOfInterest",
+     "lat": 51.505380227294,
+     "lon": -0.109017014383
+    },
+    "matchQuality": 958
+   },
+   {
+    "parameterValue": "51.461787659968,-0.302570115717",
+    "place": {
+     "commonName": "Richmond (London), WATERLOO PLACE",
+     "placeType": "StopPoint",
+     "lat": 51.461787659968,
+     "lon": -0.302570115717
+    },
+    "matchQuality": 958
+   }
+  ],
+  "matchStatus": "list"
+ },
+ "fromLocationDisambiguation": {
+  "matchStatus": "identified"
+ },
+ "viaLocationDisambiguation": {
+  "matchStatus": "empty"
+ },
+ "recommendedMaxAgeMinutes": 1440
+}

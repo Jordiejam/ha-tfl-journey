@@ -1,0 +1,625 @@
+{
+ "journeys": [
+  {
+   "startDateTime": "2026-12-25T00:04:00",
+   "duration": 44,
+   "arrivalDateTime": "2026-12-25T00:48:00",
+   "alternativeRoute": false,
+   "legs": [
+    {
+     "duration": 8,
+     "instruction": {
+      "summary": "Elizabeth line to Liverpool Street Station",
+      "detailed": "Elizabeth line towards Liverpool Street Station",
+      "steps": []
+     },
+     "departureTime": "2026-12-25T00:04:00",
+     "arrivalTime": "2026-12-25T00:12:00",
+     "departurePoint": {
+      "naptanId": "910GSTFD",
+      "platformName": "",
+      "icsCode": "1000226",
+      "individualStopId": "9100STFD5",
+      "commonName": "Stratford (London) Rail Station",
+      "placeType": "StopPoint",
+      "lat": 51.542234252619,
+      "lon": -0.0028193823470000004
+     },
+     "arrivalPoint": {
+      "platformName": "",
+      "icsCode": "1000138",
+      "individualStopId": "9100LIVST0",
+      "commonName": "Liverpool Street Station",
+      "placeType": "StopPoint",
+      "lat": 51.518379547636,
+      "lon": -0.08109252348
+     },
+     "routeOptions": [
+      {
+       "name": "Elizabeth line",
+       "directions": [
+        "Liverpool Street Station"
+       ],
+       "lineIdentifier": {
+        "id": "elizabeth",
+        "name": "Elizabeth line",
+        "type": "Line",
+        "routeType": "Unknown",
+        "status": "Unknown"
+       },
+       "direction": "Outbound"
+      }
+     ],
+     "mode": {
+      "id": "elizabeth-line",
+      "name": "elizabeth-line",
+      "type": "Mode",
+      "routeType": "Unknown",
+      "status": "Unknown",
+      "motType": "9",
+      "network": "nrc"
+     },
+     "plannedWorks": [],
+     "distance": 129.0,
+     "isDisrupted": false,
+     "hasFixedLocations": true,
+     "scheduledDepartureTime": "2026-12-25T00:04:00",
+     "scheduledArrivalTime": "2026-12-25T00:12:00"
+    },
+    {
+     "duration": 9,
+     "instruction": {
+      "summary": "Walk to Moorgate Station",
+      "detailed": "Walk to Moorgate Station",
+      "steps": []
+     },
+     "departureTime": "2026-12-25T00:12:00",
+     "arrivalTime": "2026-12-25T00:21:00",
+     "departurePoint": {
+      "platformName": "",
+      "icsCode": "1000138",
+      "individualStopId": "9100LIVST0",
+      "commonName": "Liverpool Street Station",
+      "placeType": "StopPoint",
+      "lat": 51.518379547636,
+      "lon": -0.08109252348
+     },
+     "arrivalPoint": {
+      "platformName": "L",
+      "stopLetter": "L",
+      "icsCode": "1000149",
+      "individualStopId": "490000149Z",
+      "commonName": "Moorgate Station",
+      "placeType": "StopPoint",
+      "lat": 51.517797385178,
+      "lon": -0.08839584918200001
+     },
+     "routeOptions": [
+      {
+       "name": "",
+       "directions": [
+        ""
+       ],
+       "direction": ""
+      }
+     ],
+     "mode": {
+      "id": "walking",
+      "name": "walking",
+      "type": "Mode",
+      "routeType": "Unknown",
+      "status": "Unknown",
+      "motType": "99",
+      "network": ""
+     },
+     "plannedWorks": [],
+     "distance": 7.0,
+     "isDisrupted": false,
+     "hasFixedLocations": true,
+     "scheduledDepartureTime": "2026-12-25T00:12:00",
+     "scheduledArrivalTime": "2026-12-25T00:21:00",
+     "interChangeDuration": "9",
+     "interChangePosition": "IDEST"
+    },
+    {
+     "duration": 17,
+     "instruction": {
+      "summary": "76 bus to County Hall",
+      "detailed": "76 bus towards Waterloo",
+      "steps": []
+     },
+     "departureTime": "2026-12-25T00:23:00",
+     "arrivalTime": "2026-12-25T00:40:00",
+     "departurePoint": {
+      "platformName": "L",
+      "stopLetter": "L",
+      "icsCode": "1000149",
+      "individualStopId": "490000149Z",
+      "commonName": "Moorgate Station",
+      "placeType": "StopPoint",
+      "lat": 51.517797385178,
+      "lon": -0.08839584918200001
+     },
+     "arrivalPoint": {
+      "naptanId": "490G00005646",
+      "platformName": "",
+      "stopLetter": "G",
+      "icsCode": "1005646",
+      "individualStopId": "490005646G",
+      "commonName": "County Hall",
+      "placeType": "StopPoint",
+      "lat": 51.502048713884,
+      "lon": -0.116575331493
+     },
+     "routeOptions": [
+      {
+       "name": "76",
+       "directions": [
+        "Waterloo"
+       ],
+       "lineIdentifier": {
+        "id": "76",
+        "name": "76",
+        "type": "Line",
+        "routeType": "Unknown",
+        "status": "Unknown"
+       },
+       "direction": "Outbound"
+      }
+     ],
+     "mode": {
+      "id": "bus",
+      "name": "bus",
+      "type": "Mode",
+      "routeType": "Unknown",
+      "status": "Unknown",
+      "motType": "3",
+      "network": "tfl"
+     },
+     "plannedWorks": [],
+     "distance": 13.0,
+     "isDisrupted": true,
+     "hasFixedLocations": true,
+     "scheduledDepartureTime": "2026-12-25T00:23:00",
+     "scheduledArrivalTime": "2026-12-25T00:40:00",
+     "interChangeDuration": "5",
+     "interChangePosition": "AFTER"
+    },
+    {
+     "duration": 1,
+     "instruction": {
+      "summary": "C10 bus to Waterloo Station",
+      "detailed": "C10 bus towards Canada Water",
+      "steps": []
+     },
+     "departureTime": "2026-12-25T00:47:00",
+     "arrivalTime": "2026-12-25T00:48:00",
+     "departurePoint": {
+      "naptanId": "490G00005646",
+      "platformName": "",
+      "stopLetter": "F",
+      "icsCode": "1005646",
+      "individualStopId": "490005646F",
+      "commonName": "County Hall",
+      "placeType": "StopPoint",
+      "lat": 51.502220384232,
+      "lon": -0.116625887907
+     },
+     "arrivalPoint": {
+      "naptanId": "490000254Z",
+      "platformName": "",
+      "stopLetter": "V",
+      "icsCode": "1000254",
+      "individualStopId": "490000254Z",
+      "commonName": "Waterloo Station",
+      "placeType": "StopPoint",
+      "lat": 51.503648952230996,
+      "lon": -0.11542867195600001
+     },
+     "routeOptions": [
+      {
+       "name": "C10",
+       "directions": [
+        "Canada Water"
+       ],
+       "lineIdentifier": {
+        "id": "c10",
+        "name": "C10",
+        "type": "Line",
+        "routeType": "Unknown",
+        "status": "Unknown"
+       },
+       "direction": "Inbound"
+      }
+     ],
+     "mode": {
+      "id": "bus",
+      "name": "bus",
+      "type": "Mode",
+      "routeType": "Unknown",
+      "status": "Unknown",
+      "motType": "3",
+      "network": "tfl"
+     },
+     "plannedWorks": [],
+     "distance": 14.0,
+     "isDisrupted": false,
+     "hasFixedLocations": true,
+     "scheduledDepartureTime": "2026-12-25T00:47:00",
+     "scheduledArrivalTime": "2026-12-25T00:48:00"
+    }
+   ]
+  },
+  {
+   "startDateTime": "2026-12-25T00:18:00",
+   "duration": 39,
+   "arrivalDateTime": "2026-12-25T00:57:00",
+   "alternativeRoute": false,
+   "legs": [
+    {
+     "duration": 8,
+     "instruction": {
+      "summary": "Elizabeth line to Liverpool Street Station",
+      "detailed": "Elizabeth line towards Liverpool Street Station",
+      "steps": []
+     },
+     "departureTime": "2026-12-25T00:18:00",
+     "arrivalTime": "2026-12-25T00:26:00",
+     "departurePoint": {
+      "naptanId": "910GSTFD",
+      "platformName": "",
+      "icsCode": "1000226",
+      "individualStopId": "9100STFD5",
+      "commonName": "Stratford (London) Rail Station",
+      "placeType": "StopPoint",
+      "lat": 51.542234252619,
+      "lon": -0.0028193823470000004
+     },
+     "arrivalPoint": {
+      "platformName": "",
+      "icsCode": "1000138",
+      "individualStopId": "9100LIVST0",
+      "commonName": "Liverpool Street Station",
+      "placeType": "StopPoint",
+      "lat": 51.518379547636,
+      "lon": -0.08109252348
+     },
+     "routeOptions": [
+      {
+       "name": "Elizabeth line",
+       "directions": [
+        "Liverpool Street Station"
+       ],
+       "lineIdentifier": {
+        "id": "elizabeth",
+        "name": "Elizabeth line",
+        "type": "Line",
+        "routeType": "Unknown",
+        "status": "Unknown"
+       },
+       "direction": "Outbound"
+      }
+     ],
+     "mode": {
+      "id": "elizabeth-line",
+      "name": "elizabeth-line",
+      "type": "Mode",
+      "routeType": "Unknown",
+      "status": "Unknown",
+      "motType": "9",
+      "network": "nrc"
+     },
+     "plannedWorks": [],
+     "distance": 129.0,
+     "isDisrupted": false,
+     "hasFixedLocations": true,
+     "scheduledDepartureTime": "2026-12-25T00:18:00",
+     "scheduledArrivalTime": "2026-12-25T00:26:00",
+     "interChangeDuration": "10",
+     "interChangePosition": "AFTER"
+    },
+    {
+     "duration": 19,
+     "instruction": {
+      "summary": "Express bus A8 to Waterloo Station",
+      "detailed": "Express bus A8 towards Stansted Airport - Victoria, London",
+      "steps": []
+     },
+     "departureTime": "2026-12-25T00:38:00",
+     "arrivalTime": "2026-12-25T00:57:00",
+     "departurePoint": {
+      "platformName": "",
+      "stopLetter": "PS",
+      "icsCode": "1000138",
+      "individualStopId": "490012391S",
+      "commonName": "Liverpool Street Station",
+      "placeType": "StopPoint",
+      "lat": 51.519381151968005,
+      "lon": -0.079104521128
+     },
+     "arrivalPoint": {
+      "platformName": "",
+      "stopLetter": "->S",
+      "icsCode": "1000254",
+      "individualStopId": "490000254S",
+      "commonName": "Waterloo Station",
+      "placeType": "StopPoint",
+      "lat": 51.502836493741,
+      "lon": -0.11579359337
+     },
+     "routeOptions": [
+      {
+       "name": "Express bus A8",
+       "directions": [
+        "Stansted Airport - Victoria, London"
+       ],
+       "direction": "Outbound"
+      }
+     ],
+     "mode": {
+      "id": "coach",
+      "name": "coach",
+      "type": "Mode",
+      "routeType": "Unknown",
+      "status": "Unknown",
+      "motType": "3",
+      "network": "nrc"
+     },
+     "plannedWorks": [],
+     "distance": 48.0,
+     "isDisrupted": false,
+     "hasFixedLocations": true,
+     "scheduledDepartureTime": "2026-12-25T00:38:00",
+     "scheduledArrivalTime": "2026-12-25T00:57:00"
+    }
+   ]
+  },
+  {
+   "startDateTime": "2026-12-25T00:31:00",
+   "duration": 61,
+   "arrivalDateTime": "2026-12-25T01:32:00",
+   "alternativeRoute": false,
+   "legs": [
+    {
+     "duration": 3,
+     "instruction": {
+      "summary": "Transfer to Stratford Bus Station",
+      "detailed": "Transfer to Stratford Bus Station",
+      "steps": []
+     },
+     "departureTime": "2026-12-25T00:31:00",
+     "arrivalTime": "2026-12-25T00:34:00",
+     "departurePoint": {
+      "platformName": "",
+      "icsCode": "1000226",
+      "individualStopId": "4900STFD1",
+      "commonName": "Stratford Station",
+      "placeType": "StopPoint",
+      "lat": 51.541634310926,
+      "lon": -0.002441855083
+     },
+     "arrivalPoint": {
+      "naptanId": "490G000773",
+      "platformName": "E",
+      "stopLetter": "E",
+      "icsCode": "1012904",
+      "individualStopId": "490012904T",
+      "commonName": "Stratford Bus Station",
+      "placeType": "StopPoint",
+      "lat": 51.5409421488,
+      "lon": -0.002457745253
+     },
+     "routeOptions": [
+      {
+       "name": "",
+       "directions": [
+        ""
+       ],
+       "direction": ""
+      }
+     ],
+     "mode": {
+      "id": "walking",
+      "name": "walking",
+      "type": "Mode",
+      "routeType": "Unknown",
+      "status": "Unknown",
+      "motType": "99",
+      "network": ""
+     },
+     "plannedWorks": [],
+     "distance": 7.0,
+     "isDisrupted": false,
+     "hasFixedLocations": true,
+     "scheduledDepartureTime": "2026-12-25T00:31:00",
+     "scheduledArrivalTime": "2026-12-25T00:34:00",
+     "interChangeDuration": "3",
+     "interChangePosition": "IDEST"
+    },
+    {
+     "duration": 38,
+     "instruction": {
+      "summary": "25 bus to City Thameslink Station",
+      "detailed": "25 bus towards Holborn Viaduct, City Thameslink Station",
+      "steps": []
+     },
+     "departureTime": "2026-12-25T00:34:00",
+     "arrivalTime": "2026-12-25T01:12:00",
+     "departurePoint": {
+      "naptanId": "490G000773",
+      "platformName": "E",
+      "stopLetter": "E",
+      "icsCode": "1012904",
+      "individualStopId": "490012904T",
+      "commonName": "Stratford Bus Station",
+      "placeType": "StopPoint",
+      "lat": 51.5409421488,
+      "lon": -0.002457745253
+     },
+     "arrivalPoint": {
+      "platformName": "",
+      "stopLetter": "->NW",
+      "icsCode": "1001067",
+      "individualStopId": "490001067N",
+      "commonName": "City Thameslink Station",
+      "placeType": "StopPoint",
+      "lat": 51.51641801075,
+      "lon": -0.102578461755
+     },
+     "routeOptions": [
+      {
+       "name": "25",
+       "directions": [
+        "Holborn Viaduct, City Thameslink Station"
+       ],
+       "lineIdentifier": {
+        "id": "25",
+        "name": "25",
+        "type": "Line",
+        "routeType": "Unknown",
+        "status": "Unknown"
+       },
+       "direction": "Outbound"
+      }
+     ],
+     "mode": {
+      "id": "bus",
+      "name": "bus",
+      "type": "Mode",
+      "routeType": "Unknown",
+      "status": "Unknown",
+      "motType": "3",
+      "network": "tfl"
+     },
+     "plannedWorks": [],
+     "distance": 24.0,
+     "isDisrupted": false,
+     "hasFixedLocations": true,
+     "scheduledDepartureTime": "2026-12-25T00:34:00",
+     "scheduledArrivalTime": "2026-12-25T01:12:00",
+     "interChangeDuration": "2",
+     "interChangePosition": "AFTER"
+    },
+    {
+     "duration": 15,
+     "instruction": {
+      "summary": "59 bus to Waterloo Station / Waterloo Road",
+      "detailed": "59 bus towards Clapham Park",
+      "steps": []
+     },
+     "departureTime": "2026-12-25T01:15:00",
+     "arrivalTime": "2026-12-25T01:30:00",
+     "departurePoint": {
+      "platformName": "HK",
+      "stopLetter": "HK",
+      "icsCode": "1001067",
+      "individualStopId": "490001067R",
+      "commonName": "City Thameslink Station",
+      "placeType": "StopPoint",
+      "lat": 51.516477288500006,
+      "lon": -0.102907500199
+     },
+     "arrivalPoint": {
+      "naptanId": "490G000401",
+      "platformName": "E",
+      "stopLetter": "E",
+      "icsCode": "1003705",
+      "individualStopId": "490000254E",
+      "commonName": "Waterloo Station   / Waterloo Road",
+      "placeType": "StopPoint",
+      "lat": 51.503593544202,
+      "lon": -0.111425245224
+     },
+     "routeOptions": [
+      {
+       "name": "59",
+       "directions": [
+        "Clapham Park"
+       ],
+       "lineIdentifier": {
+        "id": "59",
+        "name": "59",
+        "type": "Line",
+        "routeType": "Unknown",
+        "status": "Unknown"
+       },
+       "direction": "Inbound"
+      }
+     ],
+     "mode": {
+      "id": "bus",
+      "name": "bus",
+      "type": "Mode",
+      "routeType": "Unknown",
+      "status": "Unknown",
+      "motType": "3",
+      "network": "tfl"
+     },
+     "plannedWorks": [],
+     "distance": 9.0,
+     "isDisrupted": false,
+     "hasFixedLocations": true,
+     "scheduledDepartureTime": "2026-12-25T01:15:00",
+     "scheduledArrivalTime": "2026-12-25T01:30:00"
+    },
+    {
+     "duration": 2,
+     "instruction": {
+      "summary": "Walk to Waterloo Station",
+      "detailed": "Walk to Waterloo Station",
+      "steps": []
+     },
+     "departureTime": "2026-12-25T01:30:00",
+     "arrivalTime": "2026-12-25T01:32:00",
+     "departurePoint": {
+      "naptanId": "490G000401",
+      "platformName": "E",
+      "stopLetter": "E",
+      "icsCode": "1003705",
+      "individualStopId": "490000254E",
+      "commonName": "Waterloo Station   / Waterloo Road",
+      "placeType": "StopPoint",
+      "lat": 51.503593544202,
+      "lon": -0.111425245224
+     },
+     "arrivalPoint": {
+      "platformName": "",
+      "icsCode": "1000254",
+      "individualStopId": "4900WATRLMN2",
+      "commonName": "Waterloo Station",
+      "placeType": "StopPoint",
+      "lat": 51.503897568526,
+      "lon": -0.115231095923
+     },
+     "routeOptions": [
+      {
+       "name": "",
+       "directions": [
+        ""
+       ],
+       "direction": ""
+      }
+     ],
+     "mode": {
+      "id": "walking",
+      "name": "walking",
+      "type": "Mode",
+      "routeType": "Unknown",
+      "status": "Unknown",
+      "motType": "99",
+      "network": ""
+     },
+     "plannedWorks": [],
+     "distance": 266.0,
+     "isDisrupted": false,
+     "hasFixedLocations": true,
+     "scheduledDepartureTime": "2026-12-25T01:30:00",
+     "scheduledArrivalTime": "2026-12-25T01:32:00",
+     "interChangeDuration": "2",
+     "interChangePosition": "IDEST"
+    }
+   ]
+  }
+ ],
+ "recommendedMaxAgeMinutes": 5
+}

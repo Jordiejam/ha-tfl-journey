@@ -1,0 +1,19 @@
+{
+  "entity": {
+    "binary_sensor": { "disrupted": { "default": "mdi:check-circle-outline", "state": { "on": "mdi:alert" } } },
+    "button": { "refresh": { "default": "mdi:refresh" } },
+    "number": {
+      "spare_time": { "default": "mdi:timer-plus-outline" },
+      "extra_minor": { "default": "mdi:timer-alert-outline" },
+      "extra_severe": { "default": "mdi:timer-alert" }
+    },
+    "sensor": {
+      "leave_by": { "default": "mdi:exit-run" },
+      "journey_time": { "default": "mdi:timer-outline" },
+      "arrival": { "default": "mdi:flag-checkered" },
+      "route": { "default": "mdi:routes" },
+      "status": { "default": "mdi:train" }
+    },
+    "time": { "arrive_by": { "default": "mdi:clock-end" } }
+  }
+}

@@ -1,0 +1,95 @@
+[
+ {
+  "id": "central",
+  "name": "Central",
+  "modeName": "tube",
+  "created": "2026-12-14T17:29:53.363Z",
+  "modified": "2026-12-14T17:29:53.363Z",
+  "lineStatuses": [
+   {
+    "id": 0,
+    "lineId": "central",
+    "statusSeverity": 20,
+    "statusSeverityDescription": "Service Closed",
+    "reason": "Central Line: Service will resume later this morning. ",
+    "created": "0001-01-01T00:00:00",
+    "validityPeriods": [
+     {
+      "fromDate": "2026-12-24T01:16:20Z",
+      "toDate": "2026-12-24T06:34:11Z",
+      "isNow": true
+     }
+    ],
+    "disruption": {
+     "category": "RealTime",
+     "categoryDescription": "RealTime",
+     "description": "Central Line: Service will resume later this morning. ",
+     "affectedRoutes": [],
+     "affectedStops": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "district",
+  "name": "District",
+  "modeName": "tube",
+  "created": "2026-12-14T17:29:53.38Z",
+  "modified": "2026-12-14T17:29:53.38Z",
+  "lineStatuses": [
+   {
+    "id": 0,
+    "lineId": "district",
+    "statusSeverity": 20,
+    "statusSeverityDescription": "Service Closed",
+    "reason": "District Line: Service will resume later this morning. ",
+    "created": "0001-01-01T00:00:00",
+    "validityPeriods": [
+     {
+      "fromDate": "2026-12-24T01:16:39Z",
+      "toDate": "2026-12-24T06:34:11Z",
+      "isNow": true
+     }
+    ],
+    "disruption": {
+     "category": "RealTime",
+     "categoryDescription": "RealTime",
+     "description": "District Line: Service will resume later this morning. ",
+     "affectedRoutes": [],
+     "affectedStops": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "jubilee",
+  "name": "Jubilee",
+  "modeName": "tube",
+  "created": "2026-12-14T17:29:53.363Z",
+  "modified": "2026-12-14T17:29:53.363Z",
+  "lineStatuses": [
+   {
+    "id": 0,
+    "lineId": "jubilee",
+    "statusSeverity": 20,
+    "statusSeverityDescription": "Service Closed",
+    "reason": "Jubilee Line: Service will resume later this morning. ",
+    "created": "0001-01-01T00:00:00",
+    "validityPeriods": [
+     {
+      "fromDate": "2026-12-24T01:17:09Z",
+      "toDate": "2026-12-24T06:34:11Z",
+      "isNow": true
+     }
+    ],
+    "disruption": {
+     "category": "RealTime",
+     "categoryDescription": "RealTime",
+     "description": "Jubilee Line: Service will resume later this morning. ",
+     "affectedRoutes": [],
+     "affectedStops": []
+    }
+   }
+  ]
+ }
+]

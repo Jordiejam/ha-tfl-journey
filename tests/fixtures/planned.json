@@ -1,0 +1,66 @@
+[
+ {
+  "id": "central",
+  "name": "Central",
+  "modeName": "tube",
+  "created": "2026-12-14T17:29:53.363Z",
+  "modified": "2026-12-14T17:29:53.363Z",
+  "lineStatuses": [
+   {
+    "id": 0,
+    "lineId": "central",
+    "statusSeverity": 4,
+    "statusSeverityDescription": "Planned Closure",
+    "reason": "LONDON UNDERGROUND: Christmas Day, 25 December, no service on any line. Services resume on Boxing Day morning to a revised Sunday timetable. No Night Tube services operate on Christmas Eve or Boxing Day.",
+    "created": "0001-01-01T00:00:00",
+    "validityPeriods": [
+     {
+      "fromDate": "2026-12-25T01:30:00Z",
+      "toDate": "2026-12-25T23:59:00Z",
+      "isNow": false
+     }
+    ],
+    "disruption": {
+     "category": "PlannedWork",
+     "categoryDescription": "PlannedWork",
+     "description": "LONDON UNDERGROUND: Christmas Day, 25 December, no service on any line. Services resume on Boxing Day morning to a revised Sunday timetable. No Night Tube services operate on Christmas Eve or Boxing Day.",
+     "created": "2026-11-17T11:48:00Z",
+     "affectedRoutes": [],
+     "affectedStops": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "jubilee",
+  "name": "Jubilee",
+  "modeName": "tube",
+  "created": "2026-12-14T17:29:53.363Z",
+  "modified": "2026-12-14T17:29:53.363Z",
+  "lineStatuses": [
+   {
+    "id": 0,
+    "lineId": "jubilee",
+    "statusSeverity": 4,
+    "statusSeverityDescription": "Planned Closure",
+    "reason": "LONDON UNDERGROUND: Christmas Day, 25 December, no service on any line. Services resume on Boxing Day morning to a revised Sunday timetable. No Night Tube services operate on Christmas Eve or Boxing Day.",
+    "created": "0001-01-01T00:00:00",
+    "validityPeriods": [
+     {
+      "fromDate": "2026-12-25T01:30:00Z",
+      "toDate": "2026-12-25T23:59:00Z",
+      "isNow": false
+     }
+    ],
+    "disruption": {
+     "category": "PlannedWork",
+     "categoryDescription": "PlannedWork",
+     "description": "LONDON UNDERGROUND: Christmas Day, 25 December, no service on any line. Services resume on Boxing Day morning to a revised Sunday timetable. No Night Tube services operate on Christmas Eve or Boxing Day.",
+     "created": "2026-11-17T11:48:00Z",
+     "affectedRoutes": [],
+     "affectedStops": []
+    }
+   }
+  ]
+ }
+]
