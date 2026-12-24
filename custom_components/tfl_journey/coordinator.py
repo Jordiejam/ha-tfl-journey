@@ -33,6 +33,7 @@ from .const import (
     CONF_WATCH_REFRESH,
     CONF_WATCH_WINDOW,
     DOMAIN,
+    MODES,
     PREFERENCES,
     WALKING_SPEEDS,
 )
@@ -98,13 +99,18 @@ async def fetch_timetable(
             return []
 
     options = await search(data[CONF_MODES])
-    if backup_modes := data.get(CONF_BACKUP_MODES):
+    more_searches = [data.get(CONF_BACKUP_MODES)]
+    # TfL only sends a few trips, so replace any that will be skipped.
+    if any(option.has_bus_under(settings.shortest_bus) for option in options):
+        allowed = data[CONF_MODES] or MODES
+        more_searches.append([mode for mode in allowed if mode != "bus"])
+    for modes in filter(None, more_searches):
         try:
-            backup = await search(backup_modes)
+            found = await search(modes)
         except TflError as err:
-            _LOGGER.debug("Carrying on without the backup search: %s", err)
+            _LOGGER.debug("Carrying on without an extra search: %s", err)
         else:
-            options += [option for option in backup if option not in options]
+            options += [option for option in found if option not in options]
     return Timetable.from_options(options, target, settings)
 
 

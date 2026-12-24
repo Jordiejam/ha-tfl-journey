@@ -368,6 +368,52 @@ async def test_backup_when_the_usual_way_has_no_trips(
     assert london(hass, LEAVE) == "06 08:00"
 
 
+@pytest.mark.parametrize(
+    ("modes", "searched"),
+    [
+        (
+            [],
+            "tube,elizabeth-line,overground,dlr,national-rail,tram,river-bus,cable-car",
+        ),
+        (["tube", "bus"], "tube"),
+    ],
+)
+async def test_short_bus_rides_are_replaced(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    tfl: FakeTfl,
+    set_up: SetUp,
+    modes: list[str],
+    searched: str,
+) -> None:
+    freezer.move_to(f"{WEDNESDAY} 03:00")
+    tfl.trips = [("08:12", "08:42", "165", "district")]
+    tfl.no_bus_trips = [("08:05", "08:50", "district")]
+    await set_up(journey_data(modes=modes, shortest_bus=20))
+    assert [call.query.get("mode") for call in tfl.journey_calls][1:] == [searched]
+    assert london(hass, LEAVE) == "06 08:05"
+    assert value(hass, "sensor.work_route") == "Aville > District > Beeton"
+
+
+async def test_no_extra_search_when_buses_are_fine(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, tfl: FakeTfl, set_up: SetUp
+) -> None:
+    freezer.move_to(f"{WEDNESDAY} 03:00")
+    tfl.trips = [("08:12", "08:42", "165", "district")]
+    await set_up(journey_data(shortest_bus=15))
+    assert len(tfl.journey_calls) == 1
+
+
+async def test_short_bus_rides_are_kept_if_only_buses_are_allowed(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, tfl: FakeTfl, set_up: SetUp
+) -> None:
+    freezer.move_to(f"{WEDNESDAY} 03:00")
+    tfl.trips = [("08:12", "08:42", "165", "86")]
+    await set_up(journey_data(modes=["bus"], shortest_bus=20))
+    assert len(tfl.journey_calls) == 1
+    assert london(hass, LEAVE) == "06 08:12"
+
+
 async def test_journey_saved_by_an_older_version(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory, tfl: FakeTfl, set_up: SetUp
 ) -> None:

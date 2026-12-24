@@ -79,6 +79,7 @@ class FakeTfl:
         self.trips = [("08:10", "08:59", "district")]
         self.backup_trips: list[tuple[str, ...]] = []
         self.backup_down = False
+        self.no_bus_trips: list[tuple[str, ...]] = []
         self.journeys: list[dict[str, Any]] | None = None
         self.severities: dict[str, int] = {}
         self.planned: dict[str, int] = {}
@@ -130,11 +131,15 @@ class FakeTfl:
         if self.journeys is not None:
             return self.journeys
         day = datetime.strptime(url.query["date"], "%Y%m%d").date().isoformat()
+        mode = url.query.get("mode", "bus")
+        trips = self.trips
+        if mode == BACKUP:
+            trips = self.backup_trips
+        elif "bus" not in mode.split(","):
+            trips = self.no_bus_trips or self.trips
         return [
             journey(f"{day}T{start}:00", f"{day}T{end}:00", *lines)
-            for start, end, *lines in (
-                self.backup_trips if url.query.get("mode") == BACKUP else self.trips
-            )
+            for start, end, *lines in trips
         ]
 
     def _statuses(self, url: URL) -> list[dict[str, Any]]:

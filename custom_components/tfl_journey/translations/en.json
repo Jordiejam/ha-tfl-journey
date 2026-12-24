@@ -80,7 +80,7 @@
                 "watch_window": "How long before leaving that live line status starts to count.",
                 "modes": "Leave empty to allow everything.",
               "backup_modes": "Optional. Also searches using only these, and uses whichever trip lets you leave latest.",
-              "shortest_bus": "Skip trips with a bus ride shorter than this, unless there's nothing else. 0 allows any.",
+              "shortest_bus": "Skip trips with a bus ride shorter than this, and look for others without a bus. 0 allows any.",
                 "preference": "What TfL should look for in a route.",
                 "walking_speed": "How fast you walk.",
                 "max_walking_minutes": "Leave empty for TfL's usual limit.",

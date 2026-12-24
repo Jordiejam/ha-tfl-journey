@@ -30,7 +30,7 @@ Once it's installed and Home Assistant has restarted, use this button or follow 
 TfL only returns about three trips per search, so a good fallback may never appear. These advanced settings help:
 
 - **Backup transport** runs a second search using only the types you pick, and compares its trips with the usual ones. For example, search by Tube normally, with bus and Elizabeth line as the backup.
-- **Shortest bus ride** skips trips with a shorter bus ride, such as a hop to a station you'd rather walk to. If every trip has one, they're kept.
+- **Shortest bus ride** skips trips with a shorter bus ride, such as a hop to a station you'd rather walk to. When it skips any, it searches again without buses. If there's still nothing else, they're kept.
 
 To change a journey later, open its menu and choose **Change journey**.
 
@@ -107,7 +107,7 @@ The tests never contact TfL.
 
 ### Releasing a version
 
-The Marketplace shows version numbers from GitHub releases. For each one, raise `version` in `manifest.json`, then publish a release on `main` with a matching tag, such as `v0.3.0`.
+The Marketplace shows version numbers from GitHub releases. For each one, raise `version` in `manifest.json`, then publish a release on `main` with a matching tag, such as `v0.3.1`.
 
 ## Credits
 
