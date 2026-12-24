@@ -1,5 +1,6 @@
 """Test the sums, without Home Assistant."""
 
+from dataclasses import replace
 from datetime import UTC, datetime, time, timedelta
 
 import pytest
@@ -91,6 +92,18 @@ def test_route_includes_walks() -> None:
     trip["legs"] = [walk | {"duration": 20}]
     (option,) = parse_journeys({"journeys": [trip]}, TARGET)
     assert option.route == "Walk 20 min"
+
+
+@pytest.mark.parametrize(
+    ("shortest", "leaves"), [(0, "08:41"), (24, "08:41"), (25, "08:31")]
+)
+def test_short_bus_rides(shortest: int, leaves: str) -> None:
+    """A trip with a 24 minute bus ride is skipped if that's too short."""
+    trips = [("08:31", "09:20", "district"), ("08:41", "09:29", "165", "district")]
+    chosen = replace(settings(), shortest_bus=timedelta(minutes=shortest))
+    assert leave(plan(trips, None, chosen)) == leaves
+    # It's still better than nothing.
+    assert leave(plan(trips[1:], None, chosen)) == "08:41"
 
 
 def test_switches_route_to_avoid_disruption() -> None:

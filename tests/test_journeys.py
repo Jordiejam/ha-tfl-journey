@@ -326,6 +326,72 @@ async def test_disruption_reason(
     assert value(hass, REASON) == "no_service"
 
 
+BACKUP_MODES = ["bus", "elizabeth-line"]
+
+
+async def test_backup_wins_when_the_usual_way_is_disrupted(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, tfl: FakeTfl, set_up: SetUp
+) -> None:
+    """Both searches are compared by leave time."""
+    freezer.move_to(f"{WEDNESDAY} 07:30")
+    tfl.backup_trips = [("08:00", "08:50", "248", "elizabeth")]
+    await set_up(journey_data(modes=["tube"], backup_modes=BACKUP_MODES))
+    assert [call.query["mode"] for call in tfl.journey_calls] == [
+        "tube",
+        "bus,elizabeth-line",
+    ]
+    assert london(hass, LEAVE) == "06 08:10"
+    route = hass.states.get("sensor.work_route").attributes
+    assert [trip["route"] for trip in route["alternatives"]] == [
+        "Aville > 248 > elizabeth > Beeton"
+    ]
+
+    tfl.severities = {"district": SEVERE_DELAYS}
+    freezer.tick(timedelta(minutes=2))
+    await call(hass, "button", "press", "button.work_refresh")
+    assert london(hass, LEAVE) == "06 08:00"
+    assert value(hass, STATUS) == "good_service"
+
+
+async def test_backup_trips(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, tfl: FakeTfl, set_up: SetUp
+) -> None:
+    """Repeats are dropped, a failure is ignored, and it works on its own."""
+    freezer.move_to(f"{WEDNESDAY} 03:00")
+    tfl.backup_trips = tfl.trips
+    await set_up(journey_data(backup_modes=BACKUP_MODES))
+    route = hass.states.get("sensor.work_route").attributes
+    assert route["alternatives"] == []
+
+    tfl.backup_down = True
+    freezer.tick(timedelta(minutes=2))
+    await call(hass, "button", "press", "button.work_refresh")
+    assert london(hass, LEAVE) == "06 08:10"
+
+
+async def test_backup_when_the_usual_way_has_no_trips(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, tfl: FakeTfl, set_up: SetUp
+) -> None:
+    """The backup search is enough."""
+    freezer.move_to(f"{WEDNESDAY} 03:00")
+    tfl.trips = []
+    tfl.backup_trips = [("08:00", "08:50", "248", "elizabeth")]
+    await set_up(journey_data(backup_modes=BACKUP_MODES))
+    assert london(hass, LEAVE) == "06 08:00"
+
+
+async def test_journey_saved_by_an_older_version(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, tfl: FakeTfl, set_up: SetUp
+) -> None:
+    """Settings added since then are treated as off."""
+    freezer.move_to(f"{WEDNESDAY} 03:00")
+    data = journey_data()
+    del data["backup_modes"], data["shortest_bus"]
+    await set_up(data)
+    assert london(hass, LEAVE) == "06 08:10"
+    assert len(tfl.journey_calls) == 1
+
+
 async def test_missed_time_stays_until_target(
     hass: HomeAssistant,
     freezer: FrozenDateTimeFactory,

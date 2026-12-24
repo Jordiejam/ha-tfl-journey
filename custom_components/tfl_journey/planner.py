@@ -111,6 +111,13 @@ class Option:
     minutes: int
     legs: tuple[Leg, ...]
 
+    def has_bus_under(self, length: timedelta) -> bool:
+        """Return whether any bus ride is shorter than this."""
+        return any(
+            leg.mode == "bus" and timedelta(minutes=leg.minutes) < length
+            for leg in self.legs
+        )
+
     @property
     def rides(self) -> list[Leg]:
         """Return the legs that use a line."""
@@ -148,13 +155,14 @@ class Option:
 
 @dataclass(frozen=True)
 class TimeSettings:
-    """The settings that affect the sums."""
+    """The settings that affect which trip wins and when to leave."""
 
     arrive_by: time
     spare: timedelta
     extra_minor: timedelta
     extra_severe: timedelta
     watch_window: timedelta
+    shortest_bus: timedelta = timedelta(0)
 
     def extra_for(self, level: Level) -> timedelta:
         """Return the extra time to allow for a level of disruption."""
@@ -233,13 +241,21 @@ class Timetable:
     def from_options(
         cls, options: Iterable[Option], target: datetime, settings: TimeSettings
     ) -> Timetable:
-        """Keep the trips that arrive by the target, and not far too early."""
+        """Keep the trips that arrive by the target, and not far too early.
+
+        Skip short bus rides too, unless that leaves nothing.
+        """
         usable = tuple(
             option
             for option in options
             if timedelta(0) <= target - option.arrive <= MAX_EARLY
         )
-        return cls(usable, target, settings)
+        wanted = tuple(
+            option
+            for option in usable
+            if not option.has_bus_under(settings.shortest_bus)
+        )
+        return cls(wanted or usable, target, settings)
 
     @property
     def lines(self) -> set[str]:

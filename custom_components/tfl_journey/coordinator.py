@@ -17,6 +17,7 @@ from homeassistant.util import dt as dt_util
 from .api import KeyRefusedError, NoJourneyError, RateLimitedError, TflClient, TflError
 from .const import (
     CONF_ARRIVE_BY,
+    CONF_BACKUP_MODES,
     CONF_DESTINATION,
     CONF_EXTRA_MINOR,
     CONF_EXTRA_SEVERE,
@@ -24,6 +25,7 @@ from .const import (
     CONF_MODES,
     CONF_NORMAL_REFRESH,
     CONF_PREFERENCE,
+    CONF_SHORTEST_BUS,
     CONF_SPARE,
     CONF_START,
     CONF_VIA,
@@ -34,7 +36,7 @@ from .const import (
     PREFERENCES,
     WALKING_SPEEDS,
 )
-from .planner import LineStatus, Plan, TimeSettings, Timetable, next_target
+from .planner import LineStatus, Option, Plan, TimeSettings, Timetable, next_target
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -60,6 +62,8 @@ def time_settings(data: Mapping[str, Any]) -> TimeSettings:
         extra_minor=timedelta(minutes=data[CONF_EXTRA_MINOR]),
         extra_severe=timedelta(minutes=data[CONF_EXTRA_SEVERE]),
         watch_window=timedelta(minutes=data[CONF_WATCH_WINDOW]),
+        # Journeys saved before 0.3.0 don't have this.
+        shortest_bus=timedelta(minutes=data.get(CONF_SHORTEST_BUS, 0)),
     )
 
 
@@ -82,21 +86,28 @@ async def fetch_timetable(
         "journeyPreference": PREFERENCES[data[CONF_PREFERENCE]],
         "walkingSpeed": WALKING_SPEEDS[data[CONF_WALKING_SPEED]],
     }
-    if data[CONF_MODES]:
-        params["mode"] = ",".join(data[CONF_MODES])
     if max_walking := data.get(CONF_MAX_WALKING):
         params["maxWalkingMinutes"] = str(max_walking)
     if via := data.get(CONF_VIA):
         params["via"] = _tfl_place(hass, via)
-    try:
-        options = await client.journeys(
-            _tfl_place(hass, data[CONF_START]),
-            _tfl_place(hass, data[CONF_DESTINATION]),
-            target,
-            params,
-        )
-    except NoJourneyError:
-        options = []
+    start = _tfl_place(hass, data[CONF_START])
+    destination = _tfl_place(hass, data[CONF_DESTINATION])
+
+    async def search(modes: list[str]) -> list[Option]:
+        extra = {"mode": ",".join(modes)} if modes else {}
+        try:
+            return await client.journeys(start, destination, target, params | extra)
+        except NoJourneyError:
+            return []
+
+    options = await search(data[CONF_MODES])
+    if backup_modes := data.get(CONF_BACKUP_MODES):
+        try:
+            backup = await search(backup_modes)
+        except TflError as err:
+            _LOGGER.debug("Carrying on without the backup search: %s", err)
+        else:
+            options += [option for option in backup if option not in options]
     return Timetable.from_options(options, target, settings)
 
 

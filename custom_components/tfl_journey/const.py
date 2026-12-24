@@ -32,6 +32,8 @@ CONF_EXTRA_MINOR = "extra_minor"
 CONF_EXTRA_SEVERE = "extra_severe"
 CONF_WATCH_WINDOW = "watch_window"
 CONF_MODES = "modes"
+CONF_BACKUP_MODES = "backup_modes"
+CONF_SHORTEST_BUS = "shortest_bus"
 CONF_PREFERENCE = "preference"
 CONF_WALKING_SPEED = "walking_speed"
 CONF_MAX_WALKING = "max_walking_minutes"
@@ -55,6 +57,8 @@ JOURNEY_DEFAULTS = {
     CONF_EXTRA_SEVERE: 15,
     CONF_WATCH_WINDOW: 120,
     CONF_MODES: [],
+    CONF_BACKUP_MODES: [],
+    CONF_SHORTEST_BUS: 0,
     CONF_PREFERENCE: "least_time",
     CONF_WALKING_SPEED: "average",
 }

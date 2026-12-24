@@ -45,11 +45,13 @@ from .api import (
 )
 from .const import (
     CONF_ARRIVE_BY,
+    CONF_BACKUP_MODES,
     CONF_DESTINATION,
     CONF_MAX_WALKING,
     CONF_MODES,
     CONF_NORMAL_REFRESH,
     CONF_PREFERENCE,
+    CONF_SHORTEST_BUS,
     CONF_START,
     CONF_VIA,
     CONF_WALKING_SPEED,
@@ -244,7 +246,7 @@ class JourneySubentryFlow(ConfigSubentryFlow):
         """Start changing a journey."""
         subentry = self._get_reconfigure_subentry()
         self._name = subentry.title
-        self._data = dict(subentry.data)
+        self._data = {**JOURNEY_DEFAULTS, **subentry.data}
         return await self.async_step_details()
 
     async def async_step_details(
@@ -400,6 +402,10 @@ class JourneySubentryFlow(ConfigSubentryFlow):
                 probatio.Optional(CONF_MODES, default=[]): _choice_selector(
                     MODES, CONF_MODES, multiple=True
                 ),
+                probatio.Optional(CONF_BACKUP_MODES, default=[]): _choice_selector(
+                    MODES, CONF_MODES, multiple=True
+                ),
+                probatio.Required(CONF_SHORTEST_BUS): _minutes_selector(0, 60),
                 probatio.Required(CONF_PREFERENCE): _choice_selector(
                     list(PREFERENCES), CONF_PREFERENCE
                 ),

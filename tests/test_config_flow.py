@@ -24,6 +24,8 @@ ADVANCED = {
     "extra_severe": 15,
     "watch_window": 120,
     "modes": [],
+    "backup_modes": [],
+    "shortest_bus": 0,
     "preference": "least_time",
     "walking_speed": "average",
 }
@@ -283,7 +285,11 @@ async def test_change_journey(
     result = await subentries.async_configure(flow, form)
     result = await subentries.async_configure(flow, {"next_step_id": "details"})
     assert result["step_id"] == "details"
-    form["advanced"]["spare_time"] = 7
+    form["advanced"] |= {
+        "spare_time": 7,
+        "backup_modes": ["bus"],
+        "shortest_bus": 10,
+    }
     await subentries.async_configure(flow, form)
     result = await subentries.async_configure(flow, {"next_step_id": "save"})
     assert result["reason"] == "reconfigure_successful"
@@ -291,6 +297,8 @@ async def test_change_journey(
 
     assert subentry.title == "Office"
     assert subentry.data["spare_time"] == 7
+    assert subentry.data["backup_modes"] == ["bus"]
+    assert subentry.data["shortest_bus"] == 10
     # The form shows names, but an unchanged place keeps its TfL code.
     assert subentry.data["destination"] == "940GZZLUAAA"
     # Emptied boxes are cleared.

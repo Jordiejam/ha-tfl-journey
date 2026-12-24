@@ -13,6 +13,7 @@ from yarl import URL
 
 GOOD, MINOR_DELAYS, SEVERE_DELAYS, CLOSED = 10, 9, 6, 20
 PLANNED_CLOSURE, PART_CLOSURE = 4, 5
+BACKUP = "bus,elizabeth-line"
 NAMES = {"district": "District", "jubilee": "Jubilee", "c2c": "c2c"}
 
 
@@ -34,7 +35,7 @@ def journey(start: str, end: str, *lines: str) -> dict[str, Any]:
         depart, arrive = begin + ride * number, begin + ride * (number + 1)
         legs.append(
             {
-                "mode": {"id": "tube"},
+                "mode": {"id": "bus" if line_id.isdigit() else "tube"},
                 "duration": round(ride / timedelta(minutes=1)),
                 "departureTime": depart.isoformat(timespec="seconds"),
                 "arrivalTime": arrive.isoformat(timespec="seconds"),
@@ -81,6 +82,8 @@ class FakeTfl:
     def __init__(self, mocker: AiohttpClientMocker) -> None:
         """Take over requests to TfL."""
         self.trips = [("08:10", "08:59", "district")]
+        self.backup_trips: list[tuple[str, ...]] = []
+        self.backup_down = False
         self.journeys: list[dict[str, Any]] | None = None
         self.severities: dict[str, int] = {}
         self.planned: dict[str, int] = {}
@@ -115,6 +118,8 @@ class FakeTfl:
             self.status_calls.append(url)
             return self._reply(url, self.line_status, self._statuses(url))
         self.journey_calls.append(url)
+        if self.backup_down and url.query.get("mode") == BACKUP:
+            return self._reply(url, 500, {})
         if self.failing_place and self.failing_place in url.path:
             return self._reply(url, 500, {})
         if self.unclear and "Unclear" in url.path:
@@ -132,7 +137,9 @@ class FakeTfl:
         day = datetime.strptime(url.query["date"], "%Y%m%d").date().isoformat()
         return [
             journey(f"{day}T{start}:00", f"{day}T{end}:00", *lines)
-            for start, end, *lines in self.trips
+            for start, end, *lines in (
+                self.backup_trips if url.query.get("mode") == BACKUP else self.trips
+            )
         ]
 
     def _statuses(self, url: URL) -> list[dict[str, Any]]:
