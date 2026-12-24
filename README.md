@@ -10,7 +10,7 @@ Needs Home Assistant 2026.12 or later.
 
 **From the Marketplace:** use this button, or add this repository as a custom repository. Download TfL Journey, then restart Home Assistant.
 
-[![Open this repository in your Home Assistant's Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Jordiejam&repository=ha-tfl-journey&category=integration)
+[![Open this repository in your Home Assistant's Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Jordiejam&repository=ha-tfl-journey&category=integration)
 
 **By hand:** copy `custom_components/tfl_journey` to `/config/custom_components/tfl_journey`, then restart Home Assistant.
 
