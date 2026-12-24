@@ -78,6 +78,21 @@ def test_picks_latest_leave_time() -> None:
     assert len(result.alternatives) == 2
 
 
+def test_route_includes_walks() -> None:
+    """Walks show at either end and between lines, but not if they take no time."""
+    trip = journey(f"{DAY}T08:30:00", f"{DAY}T09:20:00", "district", "jubilee")
+    walk = trip["legs"][0]
+    trip["legs"].insert(2, walk | {"duration": 3})
+    trip["legs"].append(walk | {"duration": 13})
+    (option,) = parse_journeys({"journeys": [trip]}, TARGET)
+    assert option.route == (
+        "Aville > District > Walk 3 min > Jubilee > Beeton > Walk 13 min"
+    )
+    trip["legs"] = [walk | {"duration": 20}]
+    (option,) = parse_journeys({"journeys": [trip]}, TARGET)
+    assert option.route == "Walk 20 min"
+
+
 def test_switches_route_to_avoid_disruption() -> None:
     """An earlier trip wins if the later one needs more extra time."""
     result = plan(SAMPLE, {"district": Level.NONE, "jubilee": Level.SEVERE})

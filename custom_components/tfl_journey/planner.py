@@ -128,16 +128,22 @@ class Option:
 
     @property
     def route(self) -> str:
-        """Return a short description, e.g. "Stratford > Jubilee > Waterloo"."""
-        if not self.rides:
-            return "Walk"
-        return " > ".join(
-            [
-                self.rides[0].origin,
-                *("/".join(leg.lines.values()) for leg in self.rides),
-                self.rides[-1].destination,
-            ]
-        )
+        """Return a short description.
+
+        For example, "Walk 5 min > Stratford > Jubilee > Waterloo > Walk 13 min".
+        """
+        parts = []
+        for leg in self.legs:
+            if not leg.lines:
+                if leg.minutes:
+                    parts.append(f"Walk {leg.minutes} min")
+                continue
+            if leg is self.rides[0]:
+                parts.append(leg.origin)
+            parts.append("/".join(leg.lines.values()))
+            if leg is self.rides[-1]:
+                parts.append(leg.destination)
+        return " > ".join(parts)
 
 
 @dataclass(frozen=True)

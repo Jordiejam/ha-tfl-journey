@@ -36,7 +36,7 @@ Each journey is a device with these entities:
 | Leave by | The latest time to leave, with spare and disruption time taken off |
 | Journey time | How long the trip takes |
 | Arrival | When you'd get there |
-| Route | For example, "Stratford > Jubilee > Waterloo" |
+| Route | For example, "Walk 5 min > Stratford > Jubilee > Waterloo > Walk 13 min" |
 | Status | The worst status on your route |
 | Disruption reason | TfL's explanation, or "None". Long ones are cut short, with the full text in Status's `reason` attribute |
 | Disrupted | On if there's disruption or no service |
@@ -97,6 +97,10 @@ uv pip install --python .venv -r requirements_test.txt
 ```
 
 The tests never contact TfL.
+
+### Releasing a version
+
+The Marketplace shows version numbers from GitHub releases. For each one, raise `version` in `manifest.json`, then publish a release on `main` with a matching tag, such as `v0.2.0`.
 
 ## Credits
 
