@@ -11,15 +11,12 @@ from .coordinator import JourneyCoordinator
 
 
 class JourneyEntity(CoordinatorEntity[JourneyCoordinator]):
-    """An entity belonging to one journey."""
-
     _attr_has_entity_name = True
     _attr_attribution = ATTRIBUTION
 
     def __init__(
         self, coordinator: JourneyCoordinator, description: EntityDescription
     ) -> None:
-        """Set the unique ID and device from the journey's subentry."""
         super().__init__(coordinator)
         self.entity_description = description
         subentry = coordinator.subentry
@@ -38,10 +35,8 @@ class JourneyControl(JourneyEntity):
     @property
     @override
     def available(self) -> bool:
-        """Return True, because this doesn't depend on TfL."""
         return True
 
     async def _async_save(self, value: Any) -> None:
-        """Save this entity's setting, which has the same name as its key."""
         await self.coordinator.async_save_setting(self.entity_description.key, value)
         self.async_write_ha_state()

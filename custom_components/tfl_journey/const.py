@@ -14,15 +14,15 @@ PLATFORMS = [
     Platform.TIME,
 ]
 
-# Shared settings, stored on the parent entry (the API key uses HA's CONF_API_KEY).
+# Shared settings, stored on the parent entry.
 CONF_NORMAL_REFRESH = "normal_refresh"
 CONF_WATCH_REFRESH = "watch_refresh"
 DEFAULT_NORMAL_REFRESH = 30
 DEFAULT_WATCH_REFRESH = 5
 MIN_WATCH_REFRESH = 2
 
-# Journey settings, stored on each subentry. A place is stored as what we send to TfL
-# (or a zone's entity ID), with a readable name beside it, under name_key().
+# Journey settings, stored on each subentry. A place is a TfL value or zone entity ID,
+# with a readable name stored under name_key().
 CONF_START = "start"
 CONF_DESTINATION = "destination"
 CONF_VIA = "via"
@@ -45,7 +45,6 @@ PLACE_KEYS = (CONF_START, CONF_DESTINATION, CONF_VIA)
 
 
 def name_key(place_key: str) -> str:
-    """Return where a place's readable name is stored."""
     return f"{place_key}_name"
 
 
@@ -63,7 +62,7 @@ JOURNEY_DEFAULTS = {
     CONF_WALKING_SPEED: "average",
 }
 
-# Our option names (HA wants lower case) and the values TfL expects.
+# Home Assistant needs lower case option names.
 PREFERENCES = {
     "least_time": "LeastTime",
     "least_interchange": "LeastInterchange",

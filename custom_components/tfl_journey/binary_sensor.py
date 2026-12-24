@@ -28,7 +28,6 @@ async def async_setup_entry(
     entry: TflConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add the disrupted sensor for each journey."""
     for subentry_id, coordinator in entry.runtime_data.coordinators.items():
         async_add_entities(
             [DisruptedSensor(coordinator, DISRUPTED)], config_subentry_id=subentry_id
@@ -36,12 +35,9 @@ async def async_setup_entry(
 
 
 class DisruptedSensor(JourneyEntity, BinarySensorEntity):
-    """On when the route has a problem."""
-
     @property
     @override
     def is_on(self) -> bool | None:
-        """Return True if disrupted, or None if the status is unknown."""
         status = self.coordinator.data.status
         if status is None:
             return None

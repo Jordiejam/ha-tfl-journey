@@ -45,8 +45,6 @@ KEEP_LAST_RESULT = timedelta(minutes=30)
 
 @dataclass
 class TflData:
-    """What the integration keeps while it's running."""
-
     client: TflClient
     coordinators: dict[str, JourneyCoordinator]
 
@@ -55,7 +53,6 @@ type TflConfigEntry = ConfigEntry[TflData]
 
 
 def time_settings(data: Mapping[str, Any]) -> TimeSettings:
-    """Read the time settings from a journey's saved data."""
     return TimeSettings(
         arrive_by=time.fromisoformat(data[CONF_ARRIVE_BY]),
         spare=timedelta(minutes=data[CONF_SPARE]),
@@ -123,21 +120,18 @@ class JourneyCoordinator(DataUpdateCoordinator[Plan]):
         subentry: ConfigSubentry,
         client: TflClient,
     ) -> None:
-        """Set up the coordinator."""
         super().__init__(hass, _LOGGER, config_entry=entry, name=subentry.title)
         self.subentry = subentry
         self._client = client
-        # The last good reply, and when we got it.
         self._timetable: Timetable | None = None
         self._fetched_at: datetime | None = None
 
     @property
     def settings(self) -> TimeSettings:
-        """Return the current time settings."""
         return time_settings(self.subentry.data)
 
     async def async_save_setting(self, key: str, value: Any) -> None:
-        """Save one setting and refresh this journey only."""
+        """Save a setting and refresh this journey, without a reload."""
         self.hass.config_entries.async_update_subentry(
             self.config_entry, self.subentry, data={**self.subentry.data, key: value}
         )
@@ -145,7 +139,6 @@ class JourneyCoordinator(DataUpdateCoordinator[Plan]):
 
     @override
     async def _async_update_data(self) -> Plan:
-        """Fetch the journey and work out when to leave."""
         now = dt_util.utcnow()
         try:
             timetable = await fetch_timetable(
@@ -165,7 +158,6 @@ class JourneyCoordinator(DataUpdateCoordinator[Plan]):
         return plan
 
     async def _async_plan(self, timetable: Timetable, now: datetime) -> Plan:
-        """Plan from a timetable and the status of its lines."""
         statuses: dict[str, list[LineStatus]] | None = {}
         if timetable.lines and timetable.first_leave_by:
             try:
@@ -194,8 +186,7 @@ class JourneyCoordinator(DataUpdateCoordinator[Plan]):
         time_left = self._fetched_at + KEEP_LAST_RESULT - now
         settings = self.settings
         same_target = self._timetable.target == next_target(settings.arrive_by, now)
-        # A target that changed before it passed means "arrive by" was edited, so the
-        # last result answers the wrong question.
+        # If the target changed before it passed, "arrive by" was edited.
         edited = not same_target and self._timetable.target > now
         if time_left <= timedelta(0) or edited:
             self._refresh_in(delay)

@@ -24,7 +24,6 @@ WEDNESDAY = "2027-01-06"
 
 @pytest.fixture(autouse=True)
 async def london(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
-    """Use London time, with a made-up home."""
     # Tests set their own time, but login tokens are made before that and last 30 min.
     freezer.move_to(f"{WEDNESDAY} 07:45")
     await hass.config.async_set_time_zone("Europe/London")
@@ -37,12 +36,10 @@ async def london(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
 
 @pytest.fixture
 def tfl(aioclient_mock: AiohttpClientMocker) -> FakeTfl:
-    """Replace TfL."""
     return FakeTfl(aioclient_mock)
 
 
 def journey_data(**changes: Any) -> dict[str, Any]:
-    """Return a journey's saved settings."""
     return {
         "start": "zone.home",
         "start_name": "Home",
@@ -74,8 +71,6 @@ type SetUp = Callable[..., Awaitable[MockConfigEntry]]
 
 @pytest.fixture
 def set_up(hass: HomeAssistant, tfl: FakeTfl) -> SetUp:
-    """Return a function that sets up the integration."""
-
     async def _set_up(*journeys: dict[str, Any], **shared: Any) -> MockConfigEntry:
         entry = make_entry(*(journeys or (journey_data(),)), **shared)
         entry.add_to_hass(hass)

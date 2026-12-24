@@ -39,7 +39,6 @@ async def async_setup_entry(
     entry: TflConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add the minute settings for each journey."""
     for subentry_id, coordinator in entry.runtime_data.coordinators.items():
         async_add_entities(
             [MinutesNumber(coordinator, description) for description in NUMBERS],
@@ -48,15 +47,11 @@ async def async_setup_entry(
 
 
 class MinutesNumber(JourneyControl, NumberEntity):
-    """A number of minutes."""
-
     @property
     @override
     def native_value(self) -> int:
-        """Return the saved minutes."""
         return self.coordinator.subentry.data[self.entity_description.key]
 
     @override
     async def async_set_native_value(self, value: float) -> None:
-        """Save new minutes."""
         await self._async_save(int(value))

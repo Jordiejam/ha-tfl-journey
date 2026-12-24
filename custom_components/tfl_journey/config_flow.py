@@ -78,13 +78,11 @@ from .planner import LONDON, Plan
 
 ADVANCED = "advanced"
 
-# How many days to try when checking a route, so that a journey can still be added
-# when nothing runs tomorrow, e.g. on Christmas Eve.
+# So a journey can still be added when nothing runs tomorrow, e.g. on Christmas Eve.
 DAYS_TO_TRY = 5
 
 
 def _minutes_selector(low: int, high: int) -> probatio.All:
-    """Return a box for whole minutes."""
     return probatio.All(
         NumberSelector(
             NumberSelectorConfig(
@@ -102,7 +100,6 @@ def _minutes_selector(low: int, high: int) -> probatio.All:
 def _choice_selector(
     options: list[str], translation_key: str, *, multiple: bool = False
 ) -> SelectSelector:
-    """Return a drop-down with translated labels."""
     return SelectSelector(
         SelectSelectorConfig(
             options=options,
@@ -114,7 +111,6 @@ def _choice_selector(
 
 
 def _error_key(err: TflError) -> str:
-    """Return the message to show for a TfL error."""
     if isinstance(err, KeyRefusedError):
         return "key_refused"
     if isinstance(err, NoJourneyError):
@@ -153,26 +149,22 @@ class TflJourneyConfigFlow(ConfigFlow, domain=DOMAIN):
     def async_get_supported_subentry_types(
         cls, config_entry: ConfigEntry
     ) -> dict[str, type[ConfigSubentryFlow]]:
-        """Return the kinds of subentry: just journeys."""
         return {SUBENTRY_JOURNEY: JourneySubentryFlow}
 
     @override
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Start adding the integration."""
         return await self.async_step_shared()
 
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Start changing the shared settings."""
         return await self.async_step_shared()
 
     async def async_step_shared(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Ask for the shared settings."""
         adding = self.source == SOURCE_USER
         errors: dict[str, str] = {}
         if user_input is not None:
@@ -193,13 +185,11 @@ class TflJourneyConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_reauth(
         self, entry_data: Mapping[str, Any]
     ) -> ConfigFlowResult:
-        """Start replacing an API key that TfL refused."""
         return await self.async_step_reauth_confirm()
 
     async def async_step_reauth_confirm(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Ask for a new API key, or none."""
         errors: dict[str, str] = {}
         if user_input is not None and not (
             errors := await self._async_check_key(user_input)
@@ -212,7 +202,6 @@ class TflJourneyConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
     async def _async_check_key(self, user_input: dict[str, Any]) -> dict[str, str]:
-        """Return an error if TfL can't be reached or refuses the key."""
         session = async_get_clientsession(self.hass)
         try:
             await TflClient(session, user_input.get(CONF_API_KEY)).check()
@@ -225,7 +214,6 @@ class JourneySubentryFlow(ConfigSubentryFlow):
     """Add or change one journey."""
 
     def __init__(self) -> None:
-        """Start with the default settings."""
         self._name = ""
         self._data: dict[str, Any] = dict(JOURNEY_DEFAULTS)
         self._choices: dict[str, list[Place]] = {}
@@ -234,7 +222,6 @@ class JourneySubentryFlow(ConfigSubentryFlow):
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
-        """Start adding a journey, from home unless told otherwise."""
         if home := self.hass.states.get(DEFAULT_START):
             self._data[CONF_START] = DEFAULT_START
             self._data[name_key(CONF_START)] = home.name
@@ -243,7 +230,6 @@ class JourneySubentryFlow(ConfigSubentryFlow):
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
-        """Start changing a journey."""
         subentry = self._get_reconfigure_subentry()
         self._name = subentry.title
         self._data = {**JOURNEY_DEFAULTS, **subentry.data}
@@ -252,7 +238,6 @@ class JourneySubentryFlow(ConfigSubentryFlow):
     async def async_step_details(
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
-        """Ask for the journey's settings."""
         if self._get_entry().state is not ConfigEntryState.LOADED:
             return self.async_abort(reason="entry_not_loaded")
         if user_input is None:
@@ -267,7 +252,6 @@ class JourneySubentryFlow(ConfigSubentryFlow):
     async def async_step_pick(
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
-        """Ask which place was meant, when TfL isn't sure."""
         if user_input is None:
             return self.async_show_form(
                 step_id="pick",
@@ -297,7 +281,7 @@ class JourneySubentryFlow(ConfigSubentryFlow):
     async def async_step_confirm(
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
-        """Show the real route. TfL guesses at nonsense, so always ask."""
+        """Show the real route, because TfL guesses at places it doesn't know."""
         return self.async_show_menu(
             step_id="confirm",
             menu_options=["save", "details"],
@@ -307,7 +291,6 @@ class JourneySubentryFlow(ConfigSubentryFlow):
     async def async_step_save(
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
-        """Save the journey."""
         if self.source == SOURCE_USER:
             return self.async_create_entry(title=self._name, data=self._data)
         return self.async_update_reload_and_abort(
@@ -318,7 +301,6 @@ class JourneySubentryFlow(ConfigSubentryFlow):
         )
 
     async def _async_find_route(self) -> SubentryFlowResult:
-        """Look the journey up, then confirm it or explain what went wrong."""
         try:
             self._plan = await self._async_plan()
         except PlaceUnclearError as err:
@@ -346,7 +328,6 @@ class JourneySubentryFlow(ConfigSubentryFlow):
         raise NoJourneyError("No usable trip in the next few days")
 
     def _describe_plan(self) -> dict[str, str]:
-        """Return the text for the confirmation step."""
         assert self._plan and self._plan.best
         best = self._plan.best
         leave = best.leave_by.astimezone(LONDON)
@@ -362,7 +343,6 @@ class JourneySubentryFlow(ConfigSubentryFlow):
         }
 
     def _read_details(self, user_input: dict[str, Any]) -> None:
-        """Copy the form into the data we save."""
         details = dict(user_input)
         details |= details.pop(ADVANCED)
         self._name = details.pop(CONF_NAME).strip()
@@ -376,7 +356,6 @@ class JourneySubentryFlow(ConfigSubentryFlow):
         self._data = data
 
     def _show_details(self, errors: dict[str, str] | None = None) -> SubentryFlowResult:
-        """Show the settings form, filled in with what we have so far."""
         shown = {
             **self._data,
             **{key: self._data.get(name_key(key)) for key in PLACE_KEYS},
@@ -391,7 +370,6 @@ class JourneySubentryFlow(ConfigSubentryFlow):
         )
 
     def _details_schema(self) -> probatio.Schema:
-        """Return the settings form."""
         advanced = probatio.Schema(
             {
                 **{
@@ -432,8 +410,7 @@ class JourneySubentryFlow(ConfigSubentryFlow):
     def _known_places(self, key: str) -> dict[str, str]:
         """Return the places we can offer, as name to what we save.
 
-        The form uses names throughout, because a list that accepts typed text shows
-        its values rather than its labels. Zones that share a name show their ID too.
+        The form uses names because a list that accepts typed text can't show labels.
         """
         zones = self.hass.states.async_all(ZONE_DOMAIN)
         uses = Counter(zone.name for zone in zones)
@@ -448,7 +425,6 @@ class JourneySubentryFlow(ConfigSubentryFlow):
         return places
 
     def _place_selector(self, key: str) -> SelectSelector:
-        """Return a list of zones that also accepts typed text."""
         return SelectSelector(
             SelectSelectorConfig(
                 options=list(self._known_places(key)),

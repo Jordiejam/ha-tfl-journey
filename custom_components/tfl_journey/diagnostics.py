@@ -1,7 +1,6 @@
 """Diagnostics for TfL Journey.
 
-These get pasted into public bug reports, so places are redacted, and trips are
-described without stop names because the first one can be a home address.
+People post these publicly, so they leave out places and stop names.
 """
 
 from typing import Any
@@ -20,7 +19,6 @@ TO_REDACT = {CONF_API_KEY, *PLACE_KEYS, *map(name_key, PLACE_KEYS)}
 async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, entry: TflConfigEntry
 ) -> dict[str, Any]:
-    """Return the settings and current plans, without anything private."""
     return {
         "shared": async_redact_data(entry.data, TO_REDACT),
         "journeys": [

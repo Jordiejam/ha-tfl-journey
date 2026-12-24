@@ -32,7 +32,6 @@ ADVANCED = {
 
 
 def details(**changes: Any) -> dict[str, Any]:
-    """Return a filled-in journey form."""
     advanced = ADVANCED | changes.pop("advanced", {})
     return {
         "name": "Work",
@@ -46,20 +45,17 @@ def details(**changes: Any) -> dict[str, Any]:
 
 @pytest.fixture(autouse=True)
 def morning(freezer: FrozenDateTimeFactory) -> None:
-    """Start early on a weekday."""
     freezer.move_to(f"{WEDNESDAY} 03:00")
 
 
 @pytest.fixture
 def subentries(hass: HomeAssistant) -> ConfigSubentryFlowManager:
-    """Return the subentry flows."""
     return hass.config_entries.subentries
 
 
 async def start(
     subentries: ConfigSubentryFlowManager, entry: MockConfigEntry, **context: Any
 ) -> str:
-    """Open the journey form and return its flow ID."""
     context = context or {"source": SOURCE_USER}
     result = await subentries.async_init((entry.entry_id, "journey"), context=context)
     assert result["type"] is FlowResultType.FORM
@@ -68,7 +64,6 @@ async def start(
 
 
 async def test_shared_settings(hass: HomeAssistant, tfl: FakeTfl) -> None:
-    """The integration is added once, and its settings can be changed."""
     flows = hass.config_entries.flow
     result = await flows.async_init(DOMAIN, context={"source": SOURCE_USER})
     result = await flows.async_configure(result["flow_id"], {"api_key": "key"})
@@ -97,7 +92,6 @@ async def test_shared_settings(hass: HomeAssistant, tfl: FakeTfl) -> None:
 async def test_shared_settings_errors(
     hass: HomeAssistant, tfl: FakeTfl, status: int, error: str
 ) -> None:
-    """Problems with the key or connection are explained."""
     tfl.journey_status = status
     flows = hass.config_entries.flow
     result = await flows.async_init(DOMAIN, context={"source": SOURCE_USER})
@@ -111,7 +105,6 @@ async def test_add_journey(
     set_up: SetUp,
     subentries: ConfigSubentryFlowManager,
 ) -> None:
-    """A journey is confirmed with its real route, then starts working."""
     entry = await set_up()
     flow = await start(subentries, entry)
     result = await subentries.async_configure(flow, details(name="Gym"))
@@ -143,8 +136,6 @@ async def test_add_journey(
 async def test_unclear_place(
     tfl: FakeTfl, set_up: SetUp, subentries: ConfigSubentryFlowManager
 ) -> None:
-    """An unclear place gives a pick list, then a confirmation."""
-
     def option(value: str, name: str, quality: int) -> dict[str, Any]:
         place = {"commonName": name}
         return {"parameterValue": value, "place": place, "matchQuality": quality}
@@ -181,7 +172,6 @@ async def test_unclear_place(
 async def test_place_not_recognised(
     tfl: FakeTfl, set_up: SetUp, subentries: ConfigSubentryFlowManager
 ) -> None:
-    """A place with no suggestions gets an error beside it."""
     tfl.unclear = {"toLocationDisambiguation": {"matchStatus": "notidentified"}}
     flow = await start(subentries, await set_up())
     result = await subentries.async_configure(flow, details(destination="Unclear"))
@@ -200,7 +190,6 @@ async def test_journey_errors_can_be_fixed(
     status: int,
     error: str,
 ) -> None:
-    """Errors are explained and the form keeps what was typed."""
     flow = await start(subentries, await set_up())
     tfl.journey_status = status
     result = await subentries.async_configure(flow, details(destination="Typed"))
@@ -212,7 +201,6 @@ async def test_journey_errors_can_be_fixed(
 async def test_destination_starts_empty(
     set_up: SetUp, subentries: ConfigSubentryFlowManager
 ) -> None:
-    """Leaving the destination out is explained."""
     flow = await start(subentries, await set_up())
     form = details()
     del form["destination"]
@@ -226,7 +214,6 @@ async def test_zones_with_the_same_name(
     set_up: SetUp,
     subentries: ConfigSubentryFlowManager,
 ) -> None:
-    """Zones that share a name can be told apart."""
     for number, latitude in ((1, 51.5), (2, 51.6)):
         hass.states.async_set(
             f"zone.gym_{number}",
@@ -246,7 +233,6 @@ async def test_zones_with_the_same_name(
 async def test_same_start_and_end(
     set_up: SetUp, subentries: ConfigSubentryFlowManager
 ) -> None:
-    """The same place twice is caught without asking TfL."""
     flow = await start(subentries, await set_up())
     result = await subentries.async_configure(flow, details(destination="Home"))
     assert result["errors"] == {"destination": "same_place"}
@@ -274,7 +260,6 @@ async def test_change_journey(
     set_up: SetUp,
     subentries: ConfigSubentryFlowManager,
 ) -> None:
-    """A journey can be changed, going back once from the confirmation."""
     entry = await set_up(
         journey_data(max_walking_minutes=20, via="Ceeham", via_name="Ceeham")
     )

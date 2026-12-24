@@ -18,15 +18,11 @@ NAMES = {"district": "District", "jubilee": "Jubilee", "c2c": "c2c"}
 
 
 def line(line_id: str) -> dict[str, Any]:
-    """Return a leg's line."""
     return {"lineIdentifier": {"id": line_id, "name": NAMES.get(line_id, line_id)}}
 
 
 def journey(start: str, end: str, *lines: str) -> dict[str, Any]:
-    """Return a trip between two local times: a short walk, then a leg per line.
-
-    The stops are called stop0, stop1 and so on, with one leg between each pair.
-    """
+    """Return a short walk, then a leg per line. Stops are stop0, stop1 and so on."""
     begin, finish = datetime.fromisoformat(start), datetime.fromisoformat(end)
     minutes = int((finish - begin) / timedelta(minutes=1))
     ride = (finish - begin) / (len(lines) or 1)
@@ -80,7 +76,6 @@ class FakeTfl:
     """Answers TfL requests. Tests change its attributes to change the answers."""
 
     def __init__(self, mocker: AiohttpClientMocker) -> None:
-        """Take over requests to TfL."""
         self.trips = [("08:10", "08:59", "district")]
         self.backup_trips: list[tuple[str, ...]] = []
         self.backup_down = False

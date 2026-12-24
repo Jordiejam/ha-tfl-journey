@@ -20,13 +20,11 @@ CHRISTMAS = datetime(2026, 12, 25, 9, 30, tzinfo=UTC)
 
 
 def usable_options(options: list[Option], target: datetime) -> list[Option]:
-    """Return the trips a timetable keeps."""
     settings = TimeSettings(time(9, 30), *[timedelta(0)] * 4)
     return list(Timetable.from_options(options, target, settings).options)
 
 
 async def test_weekday() -> None:
-    """A normal reply gives usable options."""
     options = parse_journeys(load_json_value_fixture("weekday.json"), WEEKDAY)
     assert usable_options(options, WEEKDAY) == options
     assert [f"{option.depart:%H:%M}" for option in options] == [
@@ -46,7 +44,6 @@ async def test_christmas_day() -> None:
 
 
 async def test_unclear_place() -> None:
-    """Only the unclear place is asked about, best match first."""
     choices = parse_place_choices(load_json_value_fixture("unclear.json"))
     assert list(choices) == ["destination"]
     assert choices["destination"][0].value == "1000254"
@@ -79,7 +76,6 @@ async def test_overnight_closure(
 async def test_planned_closure(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
-    """The dated lookup shows Christmas Day's closure."""
     aioclient_mock.get(
         "https://api.tfl.gov.uk/Line/central,jubilee/Status"
         "/2026-12-25T08:00:00/to/2026-12-25T09:30:00?detail=true",

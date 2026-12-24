@@ -35,14 +35,12 @@ REASON = "sensor.work_disruption_reason"
 
 
 def value(hass: HomeAssistant, entity_id: str) -> str:
-    """Return an entity's state."""
     state = hass.states.get(entity_id)
     assert state, f"{entity_id} is missing"
     return state.state
 
 
 def london(hass: HomeAssistant, entity_id: str) -> str:
-    """Return a timestamp entity as London day and time."""
     moment = dt_util.parse_datetime(value(hass, entity_id))
     assert moment
     return f"{dt_util.as_local(moment):%d %H:%M}"
@@ -51,7 +49,6 @@ def london(hass: HomeAssistant, entity_id: str) -> str:
 async def call(
     hass: HomeAssistant, domain: str, service: str, entity_id: str, **data: Any
 ) -> None:
-    """Call a service on an entity."""
     await hass.services.async_call(
         domain, service, {"entity_id": entity_id, **data}, blocking=True
     )
@@ -61,7 +58,6 @@ async def call(
 async def test_normal_weekday(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory, tfl: FakeTfl, set_up: SetUp
 ) -> None:
-    """Everything is filled in when nothing is wrong."""
     freezer.move_to(f"{WEDNESDAY} 08:00")
     tfl.trips = [("08:00", "08:50", "c2c"), ("08:20", "08:55", "district", "jubilee")]
     await set_up()
@@ -92,7 +88,6 @@ async def test_normal_weekday(
 async def test_all_request_settings_are_sent(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory, tfl: FakeTfl, set_up: SetUp
 ) -> None:
-    """Every advanced choice reaches TfL."""
     freezer.move_to(f"{WEDNESDAY} 03:00")
     await set_up(
         journey_data(
@@ -195,7 +190,6 @@ async def test_statuses_for_other_times_are_ignored(
     ends: str,
     status: str,
 ) -> None:
-    """A problem that's over, or starts after you arrive, doesn't count."""
     freezer.move_to(f"{WEDNESDAY} 08:00")
     tfl.severities = {"district": SEVERE_DELAYS}
     tfl.periods = [(f"{WEDNESDAY}T{begins}:00Z", f"{WEDNESDAY}T{ends}:00Z")]
@@ -257,7 +251,6 @@ async def test_earlier_trip_on_a_line_that_is_still_closed(
         # Without two stops we can't tell where the closure is.
         (PART_CLOSURE, [], "severe_disruption"),
         (PART_CLOSURE, ["stop8"], "severe_disruption"),
-        # Whole-line closures and delays count wherever they are.
         (PLANNED_CLOSURE, ["stop8", "stop9"], "severe_disruption"),
         (SEVERE_DELAYS, ["stop8", "stop9"], "severe_disruption"),
     ],
@@ -271,7 +264,6 @@ async def test_part_closure(
     closed: list[str],
     status: str,
 ) -> None:
-    """A closure elsewhere on the line doesn't matter."""
     freezer.move_to(f"{WEDNESDAY} 07:30")
     tfl.severities = {"district": severity}
     tfl.closed_stops = {"district": closed}
@@ -304,7 +296,6 @@ async def test_disruption_reason(
     set_up: SetUp,
     move_to: MoveTo,
 ) -> None:
-    """Long reasons are cut to fit, and missing ones fall back to the description."""
     freezer.move_to(f"{WEDNESDAY} 07:30")
     tfl.severities = {"district": SEVERE_DELAYS}
     tfl.reason = "{} " + "x" * 300
@@ -332,7 +323,6 @@ BACKUP_MODES = ["bus", "elizabeth-line"]
 async def test_backup_wins_when_the_usual_way_is_disrupted(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory, tfl: FakeTfl, set_up: SetUp
 ) -> None:
-    """Both searches are compared by leave time."""
     freezer.move_to(f"{WEDNESDAY} 07:30")
     tfl.backup_trips = [("08:00", "08:50", "248", "elizabeth")]
     await set_up(journey_data(modes=["tube"], backup_modes=BACKUP_MODES))
@@ -356,7 +346,6 @@ async def test_backup_wins_when_the_usual_way_is_disrupted(
 async def test_backup_trips(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory, tfl: FakeTfl, set_up: SetUp
 ) -> None:
-    """Repeats are dropped, a failure is ignored, and it works on its own."""
     freezer.move_to(f"{WEDNESDAY} 03:00")
     tfl.backup_trips = tfl.trips
     await set_up(journey_data(backup_modes=BACKUP_MODES))
@@ -372,7 +361,6 @@ async def test_backup_trips(
 async def test_backup_when_the_usual_way_has_no_trips(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory, tfl: FakeTfl, set_up: SetUp
 ) -> None:
-    """The backup search is enough."""
     freezer.move_to(f"{WEDNESDAY} 03:00")
     tfl.trips = []
     tfl.backup_trips = [("08:00", "08:50", "248", "elizabeth")]
@@ -383,7 +371,6 @@ async def test_backup_when_the_usual_way_has_no_trips(
 async def test_journey_saved_by_an_older_version(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory, tfl: FakeTfl, set_up: SetUp
 ) -> None:
-    """Settings added since then are treated as off."""
     freezer.move_to(f"{WEDNESDAY} 03:00")
     data = journey_data()
     del data["backup_modes"], data["shortest_bus"]
@@ -413,7 +400,6 @@ async def test_missed_time_stays_until_target(
 async def test_arriving_just_after_midnight(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory, tfl: FakeTfl, set_up: SetUp
 ) -> None:
-    """You can leave the day before you arrive."""
     freezer.move_to(f"{WEDNESDAY} 22:30")
     tfl.journeys = [journey("2027-01-06T23:20:00", "2027-01-07T00:10:00", "district")]
     await set_up(journey_data(arrive_by="00:15:00"))
@@ -429,7 +415,6 @@ async def test_settings_save_without_reloading_and_survive_restart(
     set_up: SetUp,
     move_to: MoveTo,
 ) -> None:
-    """Entity edits refresh one journey and are kept after a restart."""
     freezer.move_to(f"{WEDNESDAY} 08:00")
     tfl.severities = {"district": MINOR_DELAYS}
     tfl.trips = [("08:20", "08:55", "district")]
@@ -476,14 +461,12 @@ async def test_two_journeys_are_independent(
     tfl: FakeTfl,
     set_up: SetUp,
 ) -> None:
-    """One failing doesn't affect the other, and removing one tidies up."""
     freezer.move_to(f"{WEDNESDAY} 08:00")
     tfl.failing_place = "BROKEN"
     entry = await set_up(journey_data(), journey_data(destination="BROKEN"))
     assert entry.state is ConfigEntryState.LOADED
     assert london(hass, LEAVE)[:2] == "06"
     assert value(hass, "sensor.gym_leave_by") == "unavailable"
-    # Settings still work, so a broken journey can be fixed.
     assert value(hass, "number.gym_spare_time") == "0"
 
     work, gym = entry.subentries
@@ -513,7 +496,6 @@ async def test_two_journeys_are_independent(
 async def test_status_lookups_are_shared(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory, tfl: FakeTfl, set_up: SetUp
 ) -> None:
-    """Two journeys on the same line make one status request."""
     freezer.move_to(f"{WEDNESDAY} 08:00")
     await set_up(journey_data(), journey_data(destination="OTHER"))
     assert value(hass, "sensor.gym_status") == "good_service"
@@ -528,7 +510,6 @@ async def test_tfl_down_keeps_last_result_for_30_minutes(
     set_up: SetUp,
     move_to: MoveTo,
 ) -> None:
-    """A short outage goes unnoticed, and a long one doesn't."""
     freezer.move_to(f"{WEDNESDAY} 07:00")
     await set_up()
     tfl.down = True
@@ -570,7 +551,6 @@ async def test_tfl_down_as_target_passes(
 async def test_nonsense_replies_count_as_down(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory, tfl: FakeTfl, set_up: SetUp
 ) -> None:
-    """A reply in the wrong shape is handled like an outage."""
     freezer.move_to(f"{WEDNESDAY} 08:00")
     tfl.journeys = [{"unexpected": True}]
     await set_up()
@@ -597,7 +577,6 @@ async def test_editing_arrive_by_while_tfl_is_down(
 async def test_only_status_down(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory, tfl: FakeTfl, set_up: SetUp
 ) -> None:
-    """The planned time still shows if only the status lookup fails."""
     freezer.move_to(f"{WEDNESDAY} 08:00")
     tfl.line_status = 500
     await set_up()
@@ -609,7 +588,6 @@ async def test_only_status_down(
 async def test_line_missing_from_status(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory, tfl: FakeTfl, set_up: SetUp
 ) -> None:
-    """A line TfL leaves out isn't reported as good."""
     freezer.move_to(f"{WEDNESDAY} 08:00")
     tfl.severities = {"district": -1}
     await set_up()
@@ -624,7 +602,6 @@ async def test_unknown_severity_is_minor_and_logged_once(
     move_to: MoveTo,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """A new severity number is treated as minor."""
     freezer.move_to(f"{WEDNESDAY} 08:00")
     tfl.severities = {"district": 99}
     await set_up()
@@ -674,7 +651,6 @@ async def test_refused_key_asks_for_a_new_one(
     tfl: FakeTfl,
     set_up: SetUp,
 ) -> None:
-    """A refused key prompts for a new one, and a good one gets going again."""
     freezer.move_to(f"{WEDNESDAY} 08:00")
     tfl.bad_keys = {"old", "bad"}
     entry = await set_up(api_key="old")
@@ -695,7 +671,6 @@ async def test_refused_key_asks_for_a_new_one(
 async def test_refresh_button(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory, tfl: FakeTfl, set_up: SetUp
 ) -> None:
-    """The button fetches straight away."""
     freezer.move_to(f"{WEDNESDAY} 03:00")
     await set_up()
     tfl.trips = [("08:20", "08:55", "district")]
@@ -706,7 +681,6 @@ async def test_refresh_button(
 async def test_missing_zone(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory, tfl: FakeTfl, set_up: SetUp
 ) -> None:
-    """A deleted zone makes the journey unavailable."""
     freezer.move_to(f"{WEDNESDAY} 03:00")
     await set_up(journey_data(start="zone.gone"))
     assert value(hass, LEAVE) == "unavailable"
@@ -721,7 +695,6 @@ async def test_nothing_private_in_diagnostics_or_logs(
     move_to: MoveTo,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """Diagnostics and our logs leave out the key, places and coordinates."""
     freezer.move_to(f"{WEDNESDAY} 08:00")
     tfl.severities = {"district": SEVERE_DELAYS}
     entry = await set_up(

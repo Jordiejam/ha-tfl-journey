@@ -19,7 +19,6 @@ from .coordinator import JourneyCoordinator, TflConfigEntry, TflData
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: TflConfigEntry) -> None:
-    """Set up every saved journey."""
     client = TflClient(async_get_clientsession(hass), entry.data.get(CONF_API_KEY))
     coordinators = {
         subentry.subentry_id: JourneyCoordinator(hass, entry, subentry, client)
@@ -35,15 +34,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: TflConfigEntry) -> None:
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: TflConfigEntry) -> None:
-    """Unload the integration."""
     await hass.config_entries.async_unload_platforms_or_raise(entry, PLATFORMS)
 
 
 def _reload_when_journeys_change(hass: HomeAssistant, entry: TflConfigEntry) -> None:
-    """Reload when a journey is added or removed, but not when a setting changes.
+    """Reload when a journey is added or removed.
 
-    An update listener would be the usual way, but it can't be combined with
-    `async_update_reload_and_abort`, and it would also fire for every setting change.
+    An update listener can't be combined with `async_update_reload_and_abort`.
     """
     journeys = set(entry.subentries)
 

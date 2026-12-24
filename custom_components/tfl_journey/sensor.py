@@ -28,7 +28,6 @@ def _minutes(length: timedelta) -> int:
 
 
 def _london(moment: datetime | None) -> str | None:
-    """Return a readable London time for an attribute."""
     return moment.astimezone(LONDON).isoformat() if moment else None
 
 
@@ -99,7 +98,6 @@ def _disruption_reason(plan: Plan) -> str | None:
 
 
 def _shorten(text: str) -> str:
-    """Return text that fits in a state."""
     if len(text) <= MAX_STATE_LENGTH:
         return text
     return text[: MAX_STATE_LENGTH - 1].rstrip() + "…"
@@ -107,8 +105,6 @@ def _shorten(text: str) -> str:
 
 @dataclass(frozen=True, kw_only=True)
 class JourneySensorDescription(SensorEntityDescription):
-    """A sensor and how to read it from a plan."""
-
     value: Callable[[Plan], StateType | datetime]
     attributes: Callable[[Plan, TimeSettings], dict[str, Any]] | None = None
 
@@ -161,7 +157,6 @@ async def async_setup_entry(
     entry: TflConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add the sensors for each journey."""
     for subentry_id, coordinator in entry.runtime_data.coordinators.items():
         async_add_entities(
             [JourneySensor(coordinator, description) for description in SENSORS],
@@ -170,21 +165,17 @@ async def async_setup_entry(
 
 
 class JourneySensor(JourneyEntity, SensorEntity):
-    """One fact about a journey."""
-
     entity_description: JourneySensorDescription
     _unrecorded_attributes = frozenset({"legs", "alternatives", "reason", "lines"})
 
     @property
     @override
     def native_value(self) -> StateType | datetime:
-        """Return the sensor's value."""
         return self.entity_description.value(self.coordinator.data)
 
     @property
     @override
     def extra_state_attributes(self) -> dict[str, Any] | None:
-        """Return any extra detail."""
         if self.entity_description.attributes is None:
             return None
         return self.entity_description.attributes(

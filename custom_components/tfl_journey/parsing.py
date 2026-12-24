@@ -1,7 +1,6 @@
 """Turn TfL's replies into planner objects.
 
-Anything unexpected in a reply raises one of the usual errors, such as KeyError, which
-the client turns into a TflError.
+The client turns errors such as KeyError into a TflError.
 """
 
 from dataclasses import dataclass
@@ -33,8 +32,6 @@ STATION_SUFFIXES = (
 
 @dataclass(frozen=True)
 class Place:
-    """A place TfL suggested."""
-
     value: str
     name: str
 
@@ -57,7 +54,6 @@ def parse_place_choices(payload: dict[str, Any]) -> dict[str, list[Place]]:
             reverse=True,
         )
         if suggestions or result.get("matchStatus") == "notidentified":
-            # A dict drops repeats and keeps the order.
             places = {
                 option["parameterValue"]: option["place"]["commonName"]
                 for option in suggestions
@@ -67,12 +63,10 @@ def parse_place_choices(payload: dict[str, Any]) -> dict[str, list[Place]]:
 
 
 def parse_journeys(payload: dict[str, Any], target: datetime) -> list[Option]:
-    """Turn a Journey Planner reply into options."""
     return [_parse_journey(journey, target) for journey in payload["journeys"]]
 
 
 def parse_statuses(payload: list[dict[str, Any]]) -> dict[str, list[LineStatus]]:
-    """Return everything TfL says about each line, by line ID."""
     return {
         line["id"]: [_parse_status(status) for status in line["lineStatuses"]]
         for line in payload
@@ -80,8 +74,7 @@ def parse_statuses(payload: list[dict[str, Any]]) -> dict[str, list[LineStatus]]
 
 
 def _parse_status(status: dict[str, Any]) -> LineStatus:
-    # Each period has an "isNow" flag, but it's sometimes wrong, so keep the dates.
-    # Most statuses with no problem have no periods.
+    # Periods also have an "isNow" flag, but it's sometimes wrong.
     severity = status["statusSeverity"]
     return LineStatus(
         level=_level(severity),
@@ -102,7 +95,7 @@ def _parse_status(status: dict[str, Any]) -> LineStatus:
 
 
 def _closed_stops(status: dict[str, Any]) -> frozenset[str]:
-    """Return the IDs of the stops along a closure. TfL can list them in two places."""
+    """Return the IDs of the stops along a closure. TfL lists them in two places."""
     disruption = status.get("disruption") or {}
     stops = list(disruption.get("affectedStops") or [])
     for route in disruption.get("affectedRoutes") or []:
@@ -113,7 +106,6 @@ def _closed_stops(status: dict[str, Any]) -> frozenset[str]:
 
 @cache  # so that an unknown severity is only logged once
 def _level(severity: int) -> Level:
-    """Return how bad one of TfL's severities is."""
     if severity in LEVEL_BY_SEVERITY:
         return LEVEL_BY_SEVERITY[severity]
     _LOGGER.warning("TfL sent an unknown severity, %s; treating it as minor", severity)
@@ -166,7 +158,6 @@ def _leg_stops(leg: dict[str, Any]) -> frozenset[str]:
 
 
 def _short_name(point: dict[str, Any]) -> str:
-    """Return a stop's name without "Underground Station" and the like."""
     name = point.get("commonName") or "?"
     for suffix in STATION_SUFFIXES:
         if name.endswith(suffix):
@@ -175,10 +166,9 @@ def _short_name(point: dict[str, Any]) -> str:
 
 
 def _both_readings(text: str) -> tuple[datetime, datetime]:
-    """Return a TfL time in UTC, read as before and after an autumn clock change.
+    """Return a London time in UTC, read as before and after the clocks go back.
 
-    TfL sends London time with no offset. The two only differ for times in the hour
-    that happens twice, when the clocks go back.
+    TfL sends no offset, so times in the repeated hour could be either.
     """
     local = datetime.fromisoformat(text).replace(tzinfo=LONDON)
     return local.astimezone(UTC), local.replace(fold=1).astimezone(UTC)
@@ -195,8 +185,7 @@ def _trip_times(
 ) -> tuple[datetime, datetime]:
     """Return a trip's start and end in UTC.
 
-    When the clocks go back, pick the reading that matches the trip's length, then
-    the one that arrives nearest the target without being late.
+    Prefer readings that match the trip's length, then arrive nearest the target.
     """
     length = timedelta(minutes=minutes)
     return min(

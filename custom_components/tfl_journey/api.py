@@ -1,6 +1,6 @@
 """Talk to TfL's API.
 
-Error messages never include the URL, because it can hold a home address or API key.
+Errors never include the URL, which can hold a home address or API key.
 """
 
 import asyncio
@@ -24,7 +24,7 @@ MAX_BACKOFF_SECONDS = 15 * 60
 
 
 class TflError(Exception):
-    """TfL could not be reached, or sent something we can't use."""
+    """TfL couldn't be reached, or sent something we can't use."""
 
 
 class NoJourneyError(TflError):
@@ -39,7 +39,6 @@ class RateLimitedError(TflError):
     """TfL asked us to slow down."""
 
     def __init__(self, retry_after: float) -> None:
-        """Store how many seconds to wait."""
         super().__init__("TfL's request limit was reached")
         self.retry_after = retry_after
 
@@ -48,7 +47,6 @@ class PlaceUnclearError(TflError):
     """TfL needs a place narrowing down. `choices` is keyed start/destination/via."""
 
     def __init__(self, choices: dict[str, list[Place]]) -> None:
-        """Store the suggestions for each unclear place."""
         super().__init__("TfL could not tell which place was meant")
         self.choices = choices
 
@@ -57,7 +55,6 @@ class TflClient:
     """A small TfL client, shared by every journey."""
 
     def __init__(self, session: aiohttp.ClientSession, api_key: str | None) -> None:
-        """Set up the client."""
         self._session = session
         self._api_key = api_key
         self._blocked_until = 0.0
@@ -68,7 +65,6 @@ class TflClient:
         ] = {}
 
     async def check(self) -> None:
-        """Make a cheap request, to test the connection and API key."""
         await self._get("/Line/Meta/Severity")
 
     async def journeys(
@@ -78,7 +74,6 @@ class TflClient:
         target: datetime,
         extra_params: Mapping[str, str],
     ) -> list[Option]:
-        """Return the ways to reach the destination by the target time."""
         local = target.astimezone(LONDON)
         params = {
             "date": f"{local:%Y%m%d}",
@@ -92,7 +87,7 @@ class TflClient:
             return parse_journeys(payload, target)
 
     async def live_statuses(self, lines: Iterable[str]) -> dict[str, list[LineStatus]]:
-        """Return what TfL says about each line now. Unknown lines are left out."""
+        """Return what TfL says about each line now, leaving out unknown lines."""
         return await self._statuses(lines, "")
 
     async def planned_statuses(
@@ -133,7 +128,6 @@ class TflClient:
         return {line: reply for line, reply in replies.items() if reply is not None}
 
     async def _get(self, path: str, params: Mapping[str, str] | None = None) -> Any:
-        """Return TfL's decoded reply, or raise the error that explains it."""
         if (wait := self._blocked_until - time.monotonic()) > 0:
             raise RateLimitedError(wait)
         query = dict(params or {})
@@ -165,14 +159,12 @@ class TflClient:
         return payload
 
     def _back_off(self, retry_after: str) -> RateLimitedError:
-        """Stop sending requests for a while, for longer each time."""
         wait = float(retry_after) if retry_after.isdecimal() else self._backoff
         self._backoff = min(self._backoff * 2, MAX_BACKOFF_SECONDS)
         self._blocked_until = time.monotonic() + wait
         return RateLimitedError(wait)
 
     def _error_for(self, status: int) -> TflError:
-        """Return the error that explains a failed request."""
         if status in (401, 403) and self._api_key:
             return KeyRefusedError("TfL refused the API key")
         if status == 404:
@@ -181,7 +173,6 @@ class TflClient:
 
 
 def _quote(text: str) -> str:
-    """Make text safe to use in a URL path."""
     # TfL can't find anything with a slash in it, even an escaped one.
     return quote(text.replace("/", " "), safe=",")
 

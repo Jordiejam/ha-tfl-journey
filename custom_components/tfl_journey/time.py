@@ -21,7 +21,6 @@ async def async_setup_entry(
     entry: TflConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add the arrive by time for each journey."""
     for subentry_id, coordinator in entry.runtime_data.coordinators.items():
         async_add_entities(
             [ArriveByTime(coordinator, ARRIVE_BY)], config_subentry_id=subentry_id
@@ -29,15 +28,11 @@ async def async_setup_entry(
 
 
 class ArriveByTime(JourneyControl, TimeEntity):
-    """When you want to be there."""
-
     @property
     @override
     def native_value(self) -> time:
-        """Return the saved time."""
         return self.coordinator.settings.arrive_by
 
     @override
     async def async_set_value(self, value: time) -> None:
-        """Save a new time."""
         await self._async_save(value.isoformat())

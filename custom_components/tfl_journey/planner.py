@@ -1,7 +1,6 @@
 """Work out when to leave.
 
-Nothing here imports Home Assistant or does any I/O, and no object changes once made.
-All datetimes are timezone-aware and in UTC, so clock changes can't skew the sums.
+Nothing here imports Home Assistant or does any I/O. All datetimes are in UTC.
 """
 
 from collections.abc import Iterable, Mapping
@@ -23,8 +22,6 @@ STATUS_OPTIONS = [GOOD_SERVICE, MINOR, SEVERE, NO_SERVICE]
 
 
 class Level(IntEnum):
-    """How bad a line status is."""
-
     NONE = 0
     MINOR = 1
     SEVERE = 2
@@ -36,18 +33,15 @@ STATUS_BY_LEVEL = {
     Level.SEVERE: SEVERE,
 }
 
-# TfL's severity numbers are not in order of badness, so look them up.
-# 20 (Service Closed) is normal overnight, but Timetable only counts it if the line is
-# still closed when you leave.
+# TfL's severity numbers aren't in order of badness.
 LEVEL_BY_SEVERITY = (
     dict.fromkeys((10, 12, 13, 18, 19), Level.NONE)
     | dict.fromkeys((0, 7, 9, 14, 15, 17), Level.MINOR)
     | dict.fromkeys((1, 2, 3, 4, 5, 6, 8, 11, 16, 20), Level.SEVERE)
 )
 
-# Closures that TfL gives a reliable end time for, unlike delays.
+# TfL gives these a reliable end time, unlike delays.
 CLOSURES = {1, 4, 5, 11, 20}
-# The ones that only close some of a line.
 PART_CLOSURES = {5, 11}
 
 
@@ -60,14 +54,10 @@ class LineStatus:
     reason: str | None = None
     periods: tuple[tuple[datetime, datetime], ...] = ()
     is_closure: bool = False
-    # The stops along a part closure, by ID. Empty if it could be anywhere.
+    # Stop IDs along a part closure. Empty if it could be anywhere.
     closed_stops: frozenset[str] = frozenset()
 
     def applies(self, start: datetime, end: datetime) -> bool:
-        """Return whether this overlaps a period.
-
-        TfL also lists problems that are over or haven't started.
-        """
         return not self.periods or any(
             begins < end and ends > start for begins, ends in self.periods
         )
@@ -75,8 +65,7 @@ class LineStatus:
     def misses(self, stops: frozenset[str]) -> bool:
         """Return whether this closes a part of the line that a trip doesn't use.
 
-        The part between two stops is what's closed, so using just one of them is
-        fine. If we don't know where the closure or the trip goes, assume they meet.
+        A trip can share one end of the closed part. If we can't tell, assume they meet.
         """
         if len(self.closed_stops) < 2 or not stops:
             return False
@@ -88,7 +77,7 @@ NOTHING_WRONG = LineStatus(Level.NONE, "Good Service")
 
 @dataclass(frozen=True)
 class Leg:
-    """One part of a trip. `lines` maps line ID to name, and is empty for walking."""
+    """One part of a trip. `lines` maps ID to name, and is empty for walking."""
 
     mode: str
     minutes: int
@@ -98,7 +87,7 @@ class Leg:
     destination: str
     lines: Mapping[str, str]
     summary: str
-    # Every stop it calls at or passes, by ID. Empty if TfL left any out.
+    # Every stop ID it calls at or passes. Empty if TfL left any out.
     stops: frozenset[str] = frozenset()
 
 
@@ -112,7 +101,6 @@ class Option:
     legs: tuple[Leg, ...]
 
     def has_bus_under(self, length: timedelta) -> bool:
-        """Return whether any bus ride is shorter than this."""
         return any(
             leg.mode == "bus" and timedelta(minutes=leg.minutes) < length
             for leg in self.legs
@@ -120,12 +108,10 @@ class Option:
 
     @property
     def rides(self) -> list[Leg]:
-        """Return the legs that use a line."""
         return [leg for leg in self.legs if leg.lines]
 
     @property
     def lines(self) -> dict[str, str]:
-        """Return every line used, as ID to name."""
         return {key: name for leg in self.legs for key, name in leg.lines.items()}
 
     def stops_on(self, line: str) -> frozenset[str]:
@@ -135,10 +121,7 @@ class Option:
 
     @property
     def route(self) -> str:
-        """Return a short description.
-
-        For example, "Walk 5 min > Stratford > Jubilee > Waterloo > Walk 13 min".
-        """
+        """Return e.g. "Walk 5 min > Stratford > Jubilee > Waterloo"."""
         parts = []
         for leg in self.legs:
             if not leg.lines:
@@ -165,7 +148,6 @@ class TimeSettings:
     shortest_bus: timedelta = timedelta(0)
 
     def extra_for(self, level: Level) -> timedelta:
-        """Return the extra time to allow for a level of disruption."""
         return {
             Level.NONE: timedelta(0),
             Level.MINOR: self.extra_minor,
@@ -179,8 +161,8 @@ class Choice:
 
     option: Option
     leave_by: datetime
-    status: str | None  # None means we could not find out
-    # The worst status of each line that matters for this trip, by line ID.
+    status: str | None  # None if unknown
+    # By line ID, leaving out problems that don't affect this trip.
     line_statuses: Mapping[str, LineStatus]
 
 
@@ -191,18 +173,15 @@ class Plan:
     target: datetime
     best: Choice | None
     alternatives: tuple[Choice, ...]
-    # When you would leave if nothing was disrupted.
     planned_leave_by: datetime | None
     watching: bool
 
     @property
     def status(self) -> str | None:
-        """Return the worst status on the route, or None if unknown."""
         return self.best.status if self.best else NO_SERVICE
 
     @property
     def problems(self) -> dict[str, LineStatus]:
-        """Return what's wrong on the route, by line name."""
         if self.best is None:
             return {}
         return {
@@ -213,7 +192,6 @@ class Plan:
 
     @property
     def disruption(self) -> timedelta:
-        """Return how much earlier disruption makes you leave."""
         if self.best is None or self.planned_leave_by is None:
             return timedelta(0)
         return self.planned_leave_by - self.best.leave_by
@@ -241,10 +219,7 @@ class Timetable:
     def from_options(
         cls, options: Iterable[Option], target: datetime, settings: TimeSettings
     ) -> Timetable:
-        """Keep the trips that arrive by the target, and not far too early.
-
-        Skip short bus rides too, unless that leaves nothing.
-        """
+        """Keep trips that arrive on time, without short bus rides if possible."""
         usable = tuple(
             option
             for option in options
@@ -259,21 +234,17 @@ class Timetable:
 
     @property
     def lines(self) -> set[str]:
-        """Return the ID of every line used."""
         return {line for option in self.options for line in option.lines}
 
     @property
     def first_leave_by(self) -> datetime | None:
-        """Return the earliest leave time if nothing is disrupted."""
         return min(map(self._undisrupted_leave_by, self.options), default=None)
 
     @property
     def planned_leave_by(self) -> datetime | None:
-        """Return the latest leave time if nothing is disrupted."""
         return max(map(self._undisrupted_leave_by, self.options), default=None)
 
     def is_watching(self, now: datetime) -> bool:
-        """Return True once live status should count."""
         planned = self.planned_leave_by
         if planned is None:
             return False
@@ -284,9 +255,8 @@ class Timetable:
     ) -> Plan:
         """Pick the option that lets you leave latest.
 
-        `statuses` holds everything TfL says about each line, or is None if the lookup
-        failed. Outside the watch window they are only planned closures, which show in
-        the status but add no extra time.
+        `statuses` is None if the lookup failed. They add no extra time outside the
+        watch window.
         """
         choices = sorted(
             (self._choose(option, statuses or {}, now) for option in self.options),
@@ -313,7 +283,6 @@ class Timetable:
         statuses: Mapping[str, Iterable[LineStatus]],
         now: datetime,
     ) -> Choice:
-        """Work out one option's status and leave time."""
         leave_by = self._undisrupted_leave_by(option)
         known = {
             line: self._worst(statuses[line], option.stops_on(line), leave_by, now)
@@ -322,7 +291,7 @@ class Timetable:
         }
         worst = max((status.level for status in known.values()), default=Level.NONE)
         if worst is Level.NONE and len(known) < len(option.lines):
-            status = None  # a line is missing, so we can't call it good
+            status = None  # a line is missing, so it might not be good
         else:
             status = STATUS_BY_LEVEL[worst]
         if self.is_watching(now):
@@ -338,8 +307,8 @@ class Timetable:
     ) -> LineStatus:
         """Return the worst of a line's statuses that matter for a trip.
 
-        A live delay counts from now, because TfL can only guess when it will end.
-        A closure only counts if it lasts until you leave and is on your way.
+        Delays count from now, because TfL can only guess when they'll end. Closures
+        count if they last until you leave.
         """
         when_leaving = max(leave_by, now)
         watching = self.is_watching(now)

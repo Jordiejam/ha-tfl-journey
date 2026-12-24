@@ -22,7 +22,6 @@ async def async_setup_entry(
     entry: TflConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add the refresh button for each journey."""
     for subentry_id, coordinator in entry.runtime_data.coordinators.items():
         async_add_entities(
             [RefreshButton(coordinator, REFRESH)], config_subentry_id=subentry_id
@@ -30,9 +29,6 @@ async def async_setup_entry(
 
 
 class RefreshButton(JourneyControl, ButtonEntity):
-    """Fetch this journey now."""
-
     @override
     async def async_press(self) -> None:
-        """Refresh this journey."""
         await self.coordinator.async_request_refresh()

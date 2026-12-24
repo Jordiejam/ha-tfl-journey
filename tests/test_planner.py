@@ -24,7 +24,6 @@ STATUS = {level: LineStatus(level, level.name) for level in Level}
 
 
 def settings(spare: int = 0, minor: int = 5, severe: int = 15) -> TimeSettings:
-    """Return time settings in minutes."""
     return TimeSettings(
         time(9, 30),
         *(timedelta(minutes=value) for value in (spare, minor, severe, 120)),
@@ -57,7 +56,6 @@ def plan(
 
 
 def leave(result: Plan) -> str:
-    """Return the leave time as text."""
     assert result.best
     return f"{result.best.leave_by.astimezone(LONDON):%H:%M}"
 
@@ -71,7 +69,6 @@ ALL_GOOD = {"district": Level.NONE, "jubilee": Level.NONE}
 
 
 def test_picks_latest_leave_time() -> None:
-    """The latest trip wins when nothing is wrong."""
     result = plan(SAMPLE, ALL_GOOD)
     assert leave(result) == "08:41"
     assert result.status == "good_service"
@@ -80,7 +77,6 @@ def test_picks_latest_leave_time() -> None:
 
 
 def test_route_includes_walks() -> None:
-    """Walks show at either end and between lines, but not if they take no time."""
     trip = journey(f"{DAY}T08:30:00", f"{DAY}T09:20:00", "district", "jubilee")
     walk = trip["legs"][0]
     trip["legs"].insert(2, walk | {"duration": 3})
@@ -107,7 +103,6 @@ def test_short_bus_rides(shortest: int, leaves: str) -> None:
 
 
 def test_switches_route_to_avoid_disruption() -> None:
-    """An earlier trip wins if the later one needs more extra time."""
     result = plan(SAMPLE, {"district": Level.NONE, "jubilee": Level.SEVERE})
     assert leave(result) == "08:31"
     assert result.status == "good_service"
@@ -131,21 +126,18 @@ def test_worst_line_counts_once(district: Level, jubilee: Level, expected: str) 
 
 
 def test_extra_time_of_zero_is_off_but_status_still_shows() -> None:
-    """Zero extra minutes means disruption doesn't move the leave time."""
     result = plan(SAMPLE[2:], {"district": Level.SEVERE}, settings(0, 0, 0))
     assert leave(result) == "08:41"
     assert result.status == "severe_disruption"
 
 
 def test_spare_time() -> None:
-    """Spare time always comes off, and isn't called disruption."""
     result = plan(SAMPLE, ALL_GOOD, settings(spare=10))
     assert leave(result) == "08:31"
     assert result.disruption == timedelta(0)
 
 
 def test_no_extra_time_outside_watch_window() -> None:
-    """Planned closures show in the status, but add no time."""
     result = plan(SAMPLE, {"district": Level.SEVERE}, watching=False)
     assert leave(result) == "08:41"
     assert result.status == "severe_disruption"
@@ -154,14 +146,12 @@ def test_no_extra_time_outside_watch_window() -> None:
 
 @pytest.mark.parametrize("levels", [None, {}, {"district": Level.NONE}])
 def test_missing_status_is_never_good(levels: dict[str, Level] | None) -> None:
-    """A failed lookup or missing line gives an unknown status."""
     result = plan(SAMPLE[2:], levels)
     assert leave(result) == "08:41"
     assert result.status is None
 
 
 def test_ties_prefer_fewer_changes_then_shorter() -> None:
-    """Equal leave times go to the simpler, then quicker, trip."""
     trips = [
         ("08:40", "09:10", "district", "jubilee"),
         ("08:40", "09:25", "district"),
@@ -176,21 +166,18 @@ def test_ties_prefer_fewer_changes_then_shorter() -> None:
     [("09:30", True), ("09:31", False), ("08:00", True), ("07:59", False)],
 )
 def test_rejects_late_and_far_too_early(arrives: str, usable: bool) -> None:
-    """Trips must arrive within 90 minutes before the target."""
     result = plan([("07:00", arrives, "district")], {})
     assert (result.best is not None) is usable
     assert (result.status == "no_service") is not usable
 
 
 def test_target_rolls_over_only_once_reached() -> None:
-    """The target is today's until it passes."""
     before = next_target(time(9, 30), TARGET - timedelta(seconds=1))
     assert before == TARGET
     assert next_target(time(9, 30), TARGET) == TARGET + timedelta(days=1)
 
 
 def test_target_just_after_midnight() -> None:
-    """An evening looks ahead to a target after midnight."""
     now = datetime(2027, 1, 6, 22, tzinfo=UTC)
     assert next_target(time(0, 15), now) == datetime(2027, 1, 7, 0, 15, tzinfo=UTC)
 
@@ -205,7 +192,6 @@ def test_target_just_after_midnight() -> None:
     ],
 )
 def test_target_across_clock_changes(now: datetime, expected: datetime) -> None:
-    """Arrive by means London time on either side of a clock change."""
     assert next_target(time(9), now) == expected
 
 
@@ -239,7 +225,6 @@ def test_trip_across_clocks_going_back(
     depart: tuple[int, int, int],
     arrive: tuple[int, int, int],
 ) -> None:
-    """Times in the hour that happens twice are read the right way."""
     trip = journey(f"2027-10-31T{start}:00", f"2027-10-31T{end}:00", "district")
     trip["duration"] = minutes
     target = datetime(2027, 10, 31, 2, 15, tzinfo=UTC)
